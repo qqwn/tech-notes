@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../components/PostList.astro';
+import Pagination from '../../../components/Pagination.astro';
+import categories from '../../../data/categories.json';
+import { getNotes, PAGE_SIZE, sitePath } from '../../../lib/blog';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const notes = await getNotes();
+  return categories.flatMap((category) =>
+    paginate(notes.filter(({ data }) => data.category === category.id), {
+      pageSize: PAGE_SIZE,
+      params: { category: category.id },
+      props: { category },
+    })
+  );
+}) satisfies GetStaticPaths;
+
+const { category, page } = Astro.props;
+---
+<Base title={category.name} section="categories" currentCategory={category.id}>
+  <nav class="breadcrumb" aria-label="현재 위치"><a href={sitePath('categories/')}>카테고리</a></nav>
+  <h1 class="page-title">{category.name}</h1>
+  <PostList notes={page.data} />
+  <Pagination page={page} path={'categories/' + category.id + '/'} />
+</Base>

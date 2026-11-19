@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, getCategory, notePath, thumbnailPath } from '../lib/blog';
+
+interface Props {
+  notes: CollectionEntry<'notes'>[];
+}
+const { notes } = Astro.props;
+---
+{notes.length ? (
+  <ul class="post-list">
+    {notes.map(({ id, data }) => (
+      <li>
+        <a class="post-row" href={notePath(id)}>
+          <span class:list={['thumbnail', data.thumbnail ? 'thumbnail--photo' : 'thumbnail--' + (data.illustration ?? 'note')]} aria-hidden="true">
+            {data.thumbnail ? (
+              <img width="128" height="76" src={thumbnailPath(data.thumbnail)} alt="" loading="lazy" />
+            ) : (
+              <span class="thumbnail-art"><i></i><i></i><i></i><i></i></span>
+            )}
+          </span>
+          <span class="post-copy">
+            <span class="post-title">{data.title}</span>
+            <span class="post-summary">{data.summary}</span>
+            <span class="post-meta">
+              <span>{getCategory(data.category).name}</span>
+              <time datetime={data.published}>{formatDate(data.published)}</time>
+              {data.example && <span>예시 글</span>}
+            </span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : <p class="empty-state">아직 게시된 글이 없습니다.</p>}

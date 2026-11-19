@@ -1,2 +1,26 @@
 # tech-notes
-AI, CS를 중심으로 기술 지식을 기록할 블로그
+
+AI와 CS를 공부하며 배운 내용을 기록하는 박준혁의 기술 블로그입니다.
+
+[블로그](https://qqwn.github.io/tech-notes/)
+
+## 로컬 실행
+
+Node.js 24에서 의존성을 설치하고 개발 서버를 실행합니다.
+
+```sh
+npm ci
+npm run dev
+```
+
+개발 서버에서 `/tech-notes/`로 접속합니다. 배포용 정적 파일은 `npm run build`로 생성합니다.
+
+## 글과 프로필 관리
+
+- 카테고리는 `src/data/categories.json`에 순서대로 등록합니다.
+- 글은 `src/content/notes/`에 Markdown으로 추가합니다. 제목, 한 줄 요약, 카테고리 ID와 작성일이 필요합니다. 작성일은 `"2026-11-19"`처럼 따옴표로 감쌉니다.
+- 썸네일 파일은 `public/images/`에 두고 글에 `thumbnail: images/파일명`을 지정합니다. 글 주소는 Markdown 파일 이름을 따릅니다.
+- 예시 글은 `example: true`로 표시합니다. `draft: true`는 빌드에서 글을 제외합니다. 비공개 초안의 원본은 로컬에 보관합니다.
+- 이름, 소개, 사진, GitHub·LinkedIn 주소, 활동 연대표는 `src/data/profile.json`에서 관리합니다.
+
+`main`에 변경이 반영되면 GitHub Actions가 빌드해 GitHub Pages에 배포합니다.

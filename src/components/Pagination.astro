@@ -1,0 +1,20 @@
+---
+import type { Page } from 'astro';
+import { sitePath } from '../lib/blog';
+
+interface Props {
+  page: Page<unknown>;
+  path: string;
+}
+const { page, path } = Astro.props;
+const numbers = Array.from({ length: page.lastPage }, (_, index) => index + 1);
+---
+{page.lastPage > 1 && (
+  <nav class="pagination" aria-label="목록 페이지">
+    {numbers.map((number) => (
+      <a href={sitePath(path + (number === 1 ? '' : number + '/'))}
+         aria-current={number === page.currentPage ? 'page' : undefined}
+         aria-label={number + ' 페이지'}>{number}</a>
+    ))}
+  </nav>
+)}

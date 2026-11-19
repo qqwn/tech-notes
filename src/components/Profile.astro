@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import profile from '../data/profile.json';
+import { sitePath, thumbnailPath } from '../lib/blog';
+
+const { placement = 'hero' } = Astro.props;
+const Heading = placement === 'sidebar' ? 'p' : 'h1';
+const initial = profile.name.slice(0, 1);
+---
+<section class:list={['profile', 'profile--' + placement]} aria-label="작성자 프로필">
+  <span class="avatar" aria-hidden="true">
+    <span>{initial}</span>
+    {profile.avatar && <img src={thumbnailPath(profile.avatar)} width="320" height="320" alt="" />}
+  </span>
+  <div class="profile-copy">
+    <Heading class="profile-name">
+      {placement === 'detail' ? profile.name : <a href={sitePath('profile/')}>{profile.name}</a>}
+    </Heading>
+    {placement !== 'sidebar' && <p class="profile-bio">{profile.bio}</p>}
+    <div class="profile-links">
+      <a href={profile.github}><Icon name="github" /> GitHub</a>
+      {profile.linkedin && <a href={profile.linkedin}><Icon name="linkedin" /> LinkedIn</a>}
+    </div>
+  </div>
+</section>

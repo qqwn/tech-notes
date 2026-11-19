@@ -1,0 +1,77 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { categoryPath, formatDate, getCategory, getNotes, notePath } from '../../lib/blog';
+
+export const getStaticPaths = (async () => {
+  const notes = await getNotes();
+  return notes.map((note) => ({
+    params: { id: note.id },
+    props: { note, categoryNotes: notes.filter(({ data }) => data.category === note.data.category) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { note, categoryNotes } = Astro.props;
+const { data } = note;
+const { Content, headings } = await render(note);
+const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const category = getCategory(data.category);
+const index = categoryNotes.findIndex(({ id }) => id === note.id);
+const previous = categoryNotes[index - 1];
+const next = categoryNotes[index + 1];
+---
+<Base title={data.title} description={data.summary} currentCategory={category.id}>
+  <article>
+    <nav class="breadcrumb" aria-label="현재 위치"><a href={categoryPath(category.id)}>{category.name}</a></nav>
+    <h1 class="page-title article-title">{data.title}</h1>
+    <p class="article-summary">{data.summary}</p>
+    <div class="article-meta post-meta">
+      <time datetime={data.published}>{formatDate(data.published)}</time>
+      {data.updated && <span>수정 <time datetime={data.updated}>{formatDate(data.updated)}</time></span>}
+      {data.example && <span>예시 글</span>}
+    </div>
+    <div class:list={['article-grid', { 'article-grid--single': !contents.length }]}>
+      {!!contents.length && (
+        <nav class="toc" aria-label="글 목차">
+          <h2>목차</h2>
+          <ul>
+            {contents.map(({ slug, text, depth }) =>
+              <li class:list={[{ 'toc-nested': depth === 3 }]}><a href={'#' + slug}>{text}</a></li>
+            )}
+          </ul>
+        </nav>
+      )}
+      <div class="prose"><Content /></div>
+    </div>
+    {(previous || next) && (
+      <nav class="article-navigation" aria-label="같은 카테고리의 글">
+        {previous && <a href={notePath(previous.id)}><span>이전 글</span><strong>{previous.data.title}</strong></a>}
+        {next && <a class="next-note" href={notePath(next.id)}><span>다음 글</span><strong>{next.data.title}</strong></a>}
+      </nav>
+    )}
+  </article>
+</Base>
+<script>
+  for (const block of document.querySelectorAll('pre.astro-code')) {
+    const code = block.querySelector('code');
+    if (!code || !navigator.clipboard) continue;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    block.before(wrapper);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '코드 복사';
+    button.setAttribute('aria-live', 'polite');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = '복사됨';
+      } catch {
+        button.textContent = '복사 실패';
+      }
+    });
+    wrapper.append(button, block);
+  }
+</script>

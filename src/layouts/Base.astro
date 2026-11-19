@@ -1,0 +1,74 @@
+---
+import Icon from '../components/Icon.astro';
+import Profile from '../components/Profile.astro';
+import categories from '../data/categories.json';
+import profile from '../data/profile.json';
+import { categoryPath, sitePath } from '../lib/blog';
+import '../styles/blog.css';
+
+const {
+  title,
+  description = profile.bio,
+  section,
+  currentCategory,
+  sidebar = true,
+  sidebarProfile = true,
+} = Astro.props;
+const navigation = [
+  { id: 'categories', label: '카테고리' },
+  { id: 'posts', label: '전체 글' },
+  { id: 'profile', label: '프로필' },
+];
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
+    <title>{title ? title + ' · tech-notes' : 'tech-notes · 박준혁의 기술 노트'}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href={sitePath()} aria-label="tech-notes 홈">
+          <img src={sitePath('favicon.svg')} width="32" height="32" alt="" />
+          <span>tech-notes</span>
+        </a>
+        <nav class="main-nav" aria-label="주 메뉴">
+          {navigation.map(({ id, label }) => (
+            <a href={sitePath(id + '/')} aria-current={section === id ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <div class:list={['container', 'stage', { 'stage--single': !sidebar }]}>
+      {sidebar && (
+        <aside class="sidebar">
+          {sidebarProfile && <Profile placement="sidebar" />}
+          <nav class="category-nav" aria-labelledby="category-heading">
+            <p id="category-heading">카테고리</p>
+            <ul>
+              {categories.map(({ id, name, icon }) => (
+                <li><a href={categoryPath(id)} aria-current={currentCategory === id ? 'true' : undefined}>
+                  <Icon name={icon} /><span>{name}</span>
+                </a></li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )}
+      <main id="main" tabindex="-1"><slot /></main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>tech-notes · 박준혁</span>
+        <a href="https://github.com/qqwn/tech-notes">저장소</a>
+      </div>
+    </footer>
+  </body>
+</html>

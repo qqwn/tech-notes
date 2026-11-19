@@ -1,0 +1,18 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getNotes, PAGE_SIZE } from '../../lib/blog';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getNotes(), { pageSize: PAGE_SIZE })
+) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+<Base title="전체 글" section="posts">
+  <h1 class="page-title">전체 글</h1>
+  <PostList notes={page.data} />
+  <Pagination page={page} path="posts/" />
+</Base>

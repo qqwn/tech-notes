@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import Profile from '../../components/Profile.astro';
+import profile from '../../data/profile.json';
+
+const byYear = Object.groupBy(profile.activities, ({ date }) => date.slice(0, 4));
+const years = Object.keys(byYear).sort();
+---
+<Base title="프로필" section="profile" sidebar={false}>
+  <Profile placement="detail" />
+  {!!years.length && (
+    <section class="activity" aria-labelledby="activity-heading">
+      <h2 id="activity-heading">활동 연대표</h2>
+      <nav aria-label="활동 연도" class="year-nav">
+        {years.map((year) => <a href={'#year-' + year}>{year}</a>)}
+      </nav>
+      {years.map((year) => (
+        <section id={'year-' + year} aria-label={year + '년 활동'}>
+          <ol class="timeline">
+            {byYear[year]?.toSorted((left, right) => left.date.localeCompare(right.date)).map(({ date, title, summary }) => (
+              <li>
+                <time datetime={date}>{Number(date.slice(5))}월</time>
+                <div><h3>{title}</h3><p>{summary}</p></div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </section>
+  )}
+</Base>
