@@ -55,6 +55,7 @@ img { display: block; max-width: 100%; }
 .profile-name { font-size: clamp(2.1rem, 5vw, 3.25rem); font-weight: 760; letter-spacing: -.055em; line-height: 1.14; }
 .profile-name a { display: inline-block; }
 .profile-bio { margin-top: .625rem; color: var(--muted); }
+.profile-role { margin-top: .2rem; color: var(--muted); font-size: .875rem; }
 .profile-links { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .55rem; }
 .profile-links a { display: inline-flex; gap: .35rem; align-items: center; min-height: 2.25rem; color: var(--blue); font-size: .9375rem; font-weight: 560; }
 .profile--sidebar { --avatar-size: 3.75rem; gap: .45rem .65rem; padding: 0 0 1.15rem .25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }

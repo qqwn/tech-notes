@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import categories from '../data/categories.json';
+import { categories } from '../data/categories.json';
 
 export const PAGE_SIZE = 8;
 
@@ -11,7 +11,8 @@ export const categoryPath = (id: string) => sitePath('categories/' + id + '/');
 export const notePath = (id: string) => sitePath('notes/' + id + '/');
 
 export function thumbnailPath(path: string) {
-  return path.startsWith('https://') ? path : sitePath(path.replace(/^\/+/, ''));
+  if (path.startsWith('https://') || path.startsWith(sitePath())) return path;
+  return sitePath(path.replace(/^\/+/, ''));
 }
 
 export function getCategory(id: string) {

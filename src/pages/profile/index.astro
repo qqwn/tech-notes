@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Profile from '../../components/Profile.astro';
 import profile from '../../data/profile.json';
 
-const byYear = Object.groupBy(profile.activities, ({ date }) => date.slice(0, 4));
+const byYear = Object.groupBy(profile.activities ?? [], ({ date }) => date.slice(0, 4));
 const years = Object.keys(byYear).sort();
 ---
 <Base title="프로필" section="profile" sidebar={false}>

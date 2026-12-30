@@ -1,0 +1,48 @@
+---
+import '../../styles/blog.css';
+import '../../styles/admin.css';
+import { sitePath } from '../../lib/blog';
+
+const authSetting = import.meta.env.PUBLIC_CMS_AUTH_URL?.trim().replace(/\/$/, '');
+const authOrigin = authSetting ? new URL(authSetting) : undefined;
+if (authOrigin && (authOrigin.protocol !== 'https:' || authOrigin.origin !== authSetting)) {
+  throw new Error('PUBLIC_CMS_AUTH_URL must be an HTTPS origin.');
+}
+const authUrl = authOrigin?.origin;
+const enabled = Boolean(authUrl || import.meta.env.DEV);
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
+    <title>관리 · tech-notes</title>
+  </head>
+  <body>
+    <div id="nc-root" data-auth-url={authUrl}>
+      <main class="admin-start">
+        <a class="wordmark" href={sitePath()}>
+          <img src={sitePath('favicon.svg')} width="32" height="32" alt="" />
+          <span>tech-notes</span>
+        </a>
+        <h1>블로그 관리</h1>
+        <p role="status">{enabled ? '관리 화면을 불러오는 중입니다.' : 'GitHub 로그인 연결을 설정하면 관리 화면을 사용할 수 있습니다.'}</p>
+        {!enabled && <a class="text-link" href="https://github.com/qqwn/tech-notes#배포에서-github-로그인-연결">연결 설정 보기</a>}
+        <noscript>관리 화면을 열려면 JavaScript를 켜세요.</noscript>
+      </main>
+    </div>
+    <script>
+      const root = document.getElementById('nc-root');
+      const local = import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(location.hostname);
+      if (root?.dataset.authUrl || local) {
+        import('../../admin/start.js').then(({ startCms }) => startCms(root, local)).catch((error) => {
+          console.error(error);
+          const status = root?.querySelector('[role="status"]');
+          if (status) status.textContent = '관리 화면을 불러오지 못했습니다. 새로고침 후 다시 시도하세요.';
+        });
+      }
+    </script>
+  </body>
+</html>
