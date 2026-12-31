@@ -2,7 +2,8 @@ import {
   categoriesFile, noteFile, openRepository, profileFile, readNote, signIn, writeNote,
 } from './repository.js';
 import { session, signOut } from './session.js';
-import { defaultThumbnail, imagePath, imageUrl, inputImage, markdown, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
+import { defaultThumbnail, imagePath, imageUrl, inputImage, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
+import { startBlocks } from './blocks.js';
 import { startProfileEditor } from './profile.js';
 
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
@@ -82,19 +83,21 @@ function startWriter(root, { categories, profile, repo, note }) {
   const fields = Object.fromEntries([...root.querySelectorAll('[data-field]')].map((field) => [field.dataset.field, field]));
   const preview = root.querySelector('[data-display-preview]');
   const listPreview = root.querySelector('[data-list-preview]');
-  const articlePreview = root.querySelector('[data-article-preview]');
   const publish = root.querySelector('[data-action="publish"]');
-  const previewToggle = root.querySelector('[data-action="preview"]');
+  const deleteButton = root.querySelector('[data-action="delete"]');
+  const deleteDialog = root.querySelector('[data-delete-dialog]');
+  const saveDraft = root.querySelector('[data-action="save"]');
   const thumbnail = root.querySelector('[data-thumbnail]');
   const status = root.querySelector('[data-status]');
-  const outline = root.querySelector('[data-outline]');
   const fileInput = root.querySelector('[data-image-input]');
   let chosen = note?.data.thumbnail ?? '';
+  let fallback = defaultThumbnail;
   let uploaded;
   let uploadedUrl;
   let selectedView = '';
   let listRequest;
   let committed = false;
+  let busy = false;
   const pendingLabels = new Map();
 
   text('[data-saved-profile][data-profile-output="name"]', profile.name);
@@ -114,10 +117,11 @@ function startWriter(root, { categories, profile, repo, note }) {
     fields.summary.value = note.data.summary;
     fields.category.value = note.data.category;
     fields.body.value = note.body;
-    text('[data-writer-heading]', '글 수정');
-    text('[data-admin-panel="article"].pill', '글 수정');
-    root.querySelector('[data-action="save"]').hidden = true;
-    publish.textContent = '변경사항 저장';
+    saveDraft.hidden = true;
+    publish.textContent = '저장';
+    publish.classList.remove('strong');
+    deleteButton.textContent = '삭제';
+    deleteButton.setAttribute('aria-label', '글 삭제');
   } else {
     fields.category.value = settings.get('category') ?? '';
     try {
@@ -125,6 +129,7 @@ function startWriter(root, { categories, profile, repo, note }) {
       if (draft) {
         for (const [key, field] of Object.entries(fields)) field.value = draft[key] ?? field.value;
         chosen = draft.thumbnail || '';
+        fallback = draft.fallback || defaultThumbnail;
         if (draft.upload) {
           const data = draft.upload;
           const bytes = Uint8Array.from(atob(data.base64), (char) => char.charCodeAt(0));
@@ -139,12 +144,15 @@ function startWriter(root, { categories, profile, repo, note }) {
   }
 
   function updateThumbnail() {
-    thumbnail.src = uploadedUrl || imageUrl(chosen);
+    thumbnail.src = uploadedUrl || imageUrl(chosen || fallback);
     thumbnail.hidden = false;
     root.querySelector('[data-no-thumbnail]').hidden = true;
     text('[data-thumbnail-label]', uploaded?.file.name || pendingLabels.get(chosen) || (chosen ? '저장된 썸네일' : '기본'));
     for (const tile of root.querySelectorAll('[data-thumbnail-choice]')) {
-      tile.setAttribute('aria-pressed', String(!uploaded && tile.dataset.thumbnailChoice === chosen));
+      const selected = tile.hasAttribute('data-fallback') ? tile.dataset.thumbnailChoice === fallback
+        : !uploaded && tile.dataset.thumbnailChoice === chosen;
+      tile.setAttribute('aria-pressed', String(selected));
+      if (tile.dataset.thumbnailChoice === '') tile.querySelector('img').src = imageUrl(fallback);
     }
   }
 
@@ -168,13 +176,21 @@ function startWriter(root, { categories, profile, repo, note }) {
       tile.type = 'button';
       tile.className = 'thumb-option';
       tile.dataset.thumbnailChoice = path;
+      const isFallback = groupName === 'default-thumbnail';
+      tile.toggleAttribute('data-fallback', isFallback);
       const image = new Image();
       image.src = imageUrl(path);
       image.alt = '';
       const caption = document.createElement('span');
       caption.textContent = label;
       tile.append(image, caption);
-      tile.addEventListener('click', () => { setThumbnail(path); void renderPreview(selectedView); });
+      tile.addEventListener('click', () => {
+        if (isFallback) {
+          fallback = path;
+          updateThumbnail();
+        } else setThumbnail(path);
+        void renderPreview(selectedView);
+      });
       container.append(tile);
     }
   }
@@ -194,39 +210,11 @@ function startWriter(root, { categories, profile, repo, note }) {
     } catch (error) { status.textContent = error.message; }
   });
 
-  function updateOutline() {
-    const body = fields.body.value;
-    const offsets = [0, ...[...body.matchAll(/\n/g)].map(({ index }) => index + 1)];
-    const tokens = markdown.parse(body, {});
-    outline.replaceChildren();
-    tokens.forEach((token, index) => {
-      if (token.type !== 'heading_open' || !['h2', 'h3'].includes(token.tag)) return;
-      const item = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = tokens[index + 1].content;
-      button.addEventListener('click', async () => {
-        await renderPreview('');
-        const offset = offsets[token.map[0]];
-        const input = fields.body;
-        input.focus();
-        input.setSelectionRange(offset, offset);
-        const original = input.value;
-        input.value = body.slice(0, offset);
-        const before = input.scrollHeight;
-        input.value = original;
-        input.setSelectionRange(offset, offset);
-        input.scrollTop = Math.max(0, before - input.clientHeight / 2);
-      });
-      if (token.tag === 'h3') item.style.paddingInlineStart = '1rem';
-      item.append(button);
-      outline.append(item);
-    });
-  }
+  const bodyEditor = startBlocks(root, fields.body);
 
   function values() {
     const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value]));
-    return { ...values, thumbnail: uploaded?.path || chosen || defaultThumbnail };
+    return { ...values, body: bodyEditor.value(), thumbnail: uploaded?.path || chosen || fallback };
   }
 
   function listRow(post) {
@@ -257,29 +245,13 @@ function startWriter(root, { categories, profile, repo, note }) {
 
   async function renderPreview(view) {
     selectedView = view;
-    const active = Boolean(view);
-    root.querySelector('[data-preview-toggle]').classList.toggle('preview-open', active);
-    preview.hidden = !active;
-    for (const element of root.querySelector('[data-preview-toggle]').children) {
-      if (element !== preview) element.hidden = active;
-    }
-    previewToggle.setAttribute('aria-pressed', String(active));
-    previewToggle.textContent = active ? '편집' : '미리보기';
-    if (!active) return;
+    preview.hidden = !view;
+    if (!view) return;
     for (const button of preview.querySelectorAll('[data-preview-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.previewMode === view));
     }
-    articlePreview.hidden = view !== 'article';
-    listPreview.hidden = view === 'article';
     const draft = values();
     const category = categories.find(({ id }) => id === draft.category);
-    if (view === 'article') {
-      text('[data-output="category"]', category?.name || '');
-      text('[data-output="title"]', draft.title || '제목 없는 글');
-      root.querySelector('[data-output="body"]').innerHTML = markdown.render(draft.body);
-      return;
-    }
-
     listPreview.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = view === 'all' ? '전체 글' : category?.name || '카테고리 목록';
@@ -310,31 +282,32 @@ function startWriter(root, { categories, profile, repo, note }) {
     }
   }
 
-  previewToggle.addEventListener('click', () => void renderPreview(selectedView ? '' : 'article'));
-  root.querySelector('[data-action="preview-list"]').addEventListener('click', () => void renderPreview('all'));
+  const listToggle = root.querySelector('[data-action="preview-list"]');
+  listToggle.setAttribute('aria-expanded', 'false');
+  listToggle.addEventListener('click', () => {
+    const open = !selectedView;
+    listToggle.setAttribute('aria-expanded', String(open));
+    void renderPreview(open ? 'all' : '');
+  });
   for (const button of root.querySelectorAll('[data-preview-mode]')) {
     button.addEventListener('click', () => void renderPreview(button.dataset.previewMode));
   }
-  fields.body.addEventListener('input', updateOutline);
-  for (const button of root.querySelectorAll('[data-format]')) {
-    const formats = { heading: ['## ', '', '소제목'], bold: ['**', '**', '강조'], code: ['`', '`', '코드'], list: ['- ', '', '목록 항목'] };
-    button.addEventListener('click', () => {
-      const [before, after, placeholder] = formats[button.dataset.format];
-      const input = fields.body;
-      const start = input.selectionStart;
-      const end = input.selectionEnd;
-      const selection = input.value.slice(start, end) || placeholder;
-      const lineBreak = ['heading', 'list'].includes(button.dataset.format) && start > 0 && input.value[start - 1] !== '\n' ? '\n' : '';
-      input.setRangeText(lineBreak + before + selection + after, start, end);
-      input.focus();
-      input.setSelectionRange(start + lineBreak.length + before.length, start + lineBreak.length + before.length + selection.length);
-      updateOutline();
+  for (const field of [fields.title, fields.category, fields.summary]) {
+    field.addEventListener('input', () => {
+      if (selectedView) void renderPreview(selectedView);
     });
   }
 
-  root.querySelector('[data-action="save"]').addEventListener('click', async () => {
+  function setBusy(next) {
+    busy = next;
+    for (const button of [publish, deleteButton, saveDraft]) button.disabled = next || committed;
+  }
+
+  saveDraft.addEventListener('click', async () => {
+    if (busy || committed) return;
+    setBusy(true);
     try {
-      const draft = { ...values(), thumbnail: chosen };
+      const draft = { ...values(), thumbnail: chosen, fallback };
       if (uploaded) {
         const dataUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -348,11 +321,13 @@ function startWriter(root, { categories, profile, repo, note }) {
       status.textContent = '초안을 이 브라우저에 저장했습니다.';
     } catch {
       status.textContent = '이 브라우저에 초안을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.';
+    } finally {
+      setBusy(false);
     }
   });
 
   publish.addEventListener('click', async () => {
-    if (committed || publish.disabled) return;
+    if (committed || busy) return;
     const valuesToSave = values();
     const title = valuesToSave.title.trim();
     const body = valuesToSave.body;
@@ -360,7 +335,7 @@ function startWriter(root, { categories, profile, repo, note }) {
       status.textContent = '제목, 카테고리, 본문을 입력하세요.';
       return;
     }
-    publish.disabled = true;
+    setBusy(true);
     status.textContent = 'GitHub에 저장하는 중입니다.';
     try {
       const summary = valuesToSave.summary.trim() || title;
@@ -380,11 +355,47 @@ function startWriter(root, { categories, profile, repo, note }) {
       showCommit(status, result, publicPath('notes/' + id.split('/').map(encodeURIComponent).join('/') + '/'));
     } catch (error) {
       status.textContent = error.message;
-      publish.disabled = false;
+    } finally {
+      setBusy(false);
     }
   });
 
-  updateOutline();
+  deleteButton.addEventListener('click', () => {
+    if (busy || committed) return;
+    deleteDialog.returnValue = '';
+    deleteDialog.querySelector('h2').textContent = note ? '이 글을 삭제할까요?' : '이 초안을 삭제할까요?';
+    deleteDialog.querySelector('[data-delete-detail]').textContent = note
+      ? '배포가 끝나면 공개 블로그에서 이 글이 사라집니다.'
+      : '이 브라우저에 저장한 초안과 현재 작성 중인 내용이 지워집니다.';
+    deleteDialog.showModal();
+  });
+  deleteDialog.addEventListener('close', async () => {
+    if (deleteDialog.returnValue !== 'delete' || busy || committed) return;
+    setBusy(true);
+    try {
+      if (note) {
+        status.textContent = 'GitHub에서 글을 삭제하는 중입니다.';
+        const result = await repo.commit('docs(content): 글 삭제', [], [noteFile(requestedId)]);
+        committed = true;
+        showCommit(status, result, publicPath('posts/'), '삭제했습니다.');
+      } else {
+        localStorage.removeItem(draftKey);
+        fields.title.value = '';
+        fields.summary.value = '';
+        fields.category.value = settings.get('category') ?? '';
+        bodyEditor.clear();
+        fallback = defaultThumbnail;
+        setThumbnail('');
+        void renderPreview(selectedView);
+        status.textContent = '초안을 삭제했습니다.';
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      setBusy(false);
+    }
+  });
+
   updateThumbnail();
   void renderPreview('');
 }

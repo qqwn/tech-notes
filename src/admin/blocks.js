@@ -1,0 +1,396 @@
+import { markdown } from './presentation.js';
+
+const types = {
+  paragraph: ['본문', 'text'],
+  h1: ['제목 1', 'heading1'],
+  h2: ['제목 2', 'heading2'],
+  h3: ['제목 3', 'heading3'],
+  bullet: ['글머리 목록', 'list', '목록', 'bullet'],
+  ordered: ['번호 목록', 'ordered', 'numbered'],
+  quote: ['인용', 'quote'],
+  divider: ['구분선', 'divider', 'hr'],
+  callout: ['강조 박스', '강조', 'callout'],
+  code: ['코드 블록', '코드', 'code'],
+  raw: ['Markdown 블록'],
+};
+const shortcuts = { '#': 'h1', '##': 'h2', '###': 'h3', '-': 'bullet', '1.': 'ordered', '>': 'quote' };
+const tick = String.fromCharCode(96);
+
+function codeSpan(value) {
+  const fence = tick.repeat(1 + Math.max(0, ...(value.match(/`+/g) || []).map((run) => run.length)));
+  const padding = /^[` ]|[` ]$/.test(value) && value.trim() ? ' ' : '';
+  return fence + padding + value + padding + fence;
+}
+
+function inline(node) {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent.replace(/[\\`*_~[\]<>#=|]/g, '\\$&');
+  if (node.nodeName === 'BR') return '\n';
+  if (node.nodeName === 'CODE') return codeSpan(node.textContent);
+  const children = [...node.childNodes].map(inline).join('');
+  const delimiter = { B: '**', STRONG: '**', I: '*', EM: '*', STRIKE: '~~', S: '~~', DEL: '~~', MARK: '==' }[node.nodeName];
+  if (delimiter && children.trim()) return children.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, before, content, after) =>
+    before + delimiter + content + delimiter + after);
+  if (node.nodeName === 'IMG') return '![' + node.alt.replace(/[\\[\]]/g, '\\$&') + '](' + destination(node, 'src') + ')';
+  if (node.nodeName === 'A') return '[' + children + '](' + destination(node, 'href') + ')';
+  if (node.nodeName === 'DIV' || node.nodeName === 'P') return '\n' + children;
+  return children;
+}
+
+function destination(node, attribute) {
+  const url = node.getAttribute(attribute)?.replace(/[<>\s]/g, encodeURIComponent) || '';
+  const title = node.getAttribute('title');
+  return '<' + url + '>' + (title ? ' "' + title.replace(/["\\]/g, '\\$&') + '"' : '');
+}
+
+function typeBlock(block, type) {
+  block.dataset.block = type;
+  block.contentEditable = ['code', 'raw', 'divider'].includes(type) ? 'plaintext-only' : 'true';
+  block.setAttribute('aria-label', types[type][0]);
+}
+
+function newBlock(type = 'paragraph', value = '') {
+  const block = document.createElement('div');
+  block.className = 'writing-block';
+  block.setAttribute('role', 'textbox');
+  block.setAttribute('aria-multiline', 'true');
+  block.textContent = value;
+  typeBlock(block, type);
+  return block;
+}
+
+function loadBlock(type, source, env) {
+  const block = newBlock(type);
+  if (type === 'raw') block.textContent = source;
+  else if (type === 'code') {
+    const fence = markdown.parse(source, env)[0];
+    block.textContent = fence.content.replace(/\n$/, '');
+    block.dataset.language = fence.info || '';
+  } else if (type !== 'divider') {
+    block.innerHTML = markdown.renderInline(source, env);
+  }
+  return block;
+}
+
+function readBlocks(source) {
+  const env = {};
+  const lines = source.split('\n');
+  const tokens = markdown.parse(source, env);
+  const blocks = [];
+  let end = 0;
+  for (const [index, token] of tokens.entries()) {
+    if (token.level || !token.map || token.map[0] < end) continue;
+    const [start, next] = token.map;
+    const gap = lines.slice(end, start).join('\n');
+    if (gap.trim()) blocks.push([loadBlock('raw', gap, env), gap]);
+    end = next;
+    const original = lines.slice(start, next).join('\n');
+    const single = !original.includes('\n');
+    const callout = /^> \[!NOTE\]\n> ([^\n]+)$/i.exec(original);
+    let block;
+    if (token.type === 'heading_open' && ['h1', 'h2', 'h3'].includes(token.tag)) {
+      block = loadBlock(token.tag, tokens[index + 1].content, env);
+    } else if (token.type === 'paragraph_open' && single) block = loadBlock('paragraph', original, env);
+    else if (token.type === 'fence' || token.type === 'code_block') block = loadBlock('code', original, env);
+    else if (token.type === 'hr') block = loadBlock('divider', '', env);
+    else if (callout) block = loadBlock('callout', callout[1], env);
+    else if (token.type === 'blockquote_open' && single) block = loadBlock('quote', original.replace(/^> ?/, ''), env);
+    else if (token.type === 'bullet_list_open' && single) block = loadBlock('bullet', original.replace(/^\s*[-*+]\s+/, ''), env);
+    else if (token.type === 'ordered_list_open' && single) block = loadBlock('ordered', original.replace(/^\s*\d+[.)]\s+/, ''), env);
+    else block = loadBlock('raw', original, env);
+    blocks.push([block, original]);
+  }
+  const tail = lines.slice(end).join('\n');
+  if (tail.trim()) blocks.push([loadBlock('raw', tail, env), tail]);
+  return blocks;
+}
+
+function writeBlock(block) {
+  const type = block.dataset.block;
+  if (type === 'divider') return '---';
+  if (type === 'raw') return block.innerText;
+  if (type === 'code') {
+    const content = block.innerText;
+    const fence = tick.repeat(1 + Math.max(2, ...(content.match(/`+/g) || []).map((run) => run.length)));
+    return fence + (block.dataset.language || '') + '\n' + content + '\n' + fence;
+  }
+  const content = [...block.childNodes].map(inline).join('').trim();
+  if (!content) return '';
+  if (/^h[1-3]$/.test(type)) return '#'.repeat(Number(type[1])) + ' ' + content.replaceAll('\n', ' ');
+  if (type === 'bullet') return '- ' + content.replaceAll('\n', '\n  ');
+  if (type === 'ordered') return '1. ' + content.replaceAll('\n', '\n   ');
+  if (type === 'quote' || type === 'callout') {
+    return (type === 'callout' ? '> [!NOTE]\n' : '') + '> ' + content.replaceAll('\n', '\n> ');
+  }
+  return content.replace(/^(\s*)([-+>]|\d+[.)])(?= )/gm, '$1\\$2');
+}
+
+export function startBlocks(root, source) {
+  const area = root.querySelector('[data-blocks]');
+  const commands = root.querySelector('[data-commands]');
+  const outline = root.querySelector('[data-outline]');
+  const toggle = root.querySelector('[data-action="source"]');
+  const raw = root.querySelector('[data-markdown-source]');
+  const visual = root.querySelector('[data-visual-editor]');
+  const inlineToggle = root.querySelector('[data-inline-toggle]');
+  const inlineMenu = root.querySelector('#inline-format-options');
+  const originals = new WeakMap();
+  let baseline = '';
+  let active;
+  let selection;
+  let commandIndex = 0;
+
+  function focus(block) {
+    block.focus();
+    window.getSelection().collapse(block, block.childNodes.length);
+  }
+
+  function signature() {
+    return [...area.querySelectorAll(':scope > [data-block]')].map((block) => block.dataset.block + ':' + block.innerHTML).join('\u0000');
+  }
+
+  function serialize() {
+    if (signature() === baseline) return source.value;
+    return [...area.querySelectorAll(':scope > [data-block]')].map((block) => {
+      const original = originals.get(block);
+      if (original?.html === block.innerHTML && original.type === block.dataset.block) return original.source;
+      return writeBlock(block);
+    }).filter((part) => part.trim()).join('\n\n');
+  }
+
+  function updateOutline() {
+    const headings = raw.hidden ? [...area.querySelectorAll(':scope > [data-block]')].flatMap((block) => {
+      if (/^h[1-3]$/.test(block.dataset.block) && block.textContent.trim()) {
+        return [{ level: Number(block.dataset.block[1]), title: block.textContent, block }];
+      }
+      return [];
+    }) : markdown.parse(source.value, {}).flatMap((token, index, tokens) => {
+      if (token.type !== 'heading_open' || !/^h[1-3]$/.test(token.tag)) return [];
+      return [{ level: Number(token.tag[1]), title: tokens[index + 1].content, line: token.map[0] }];
+    });
+    outline.replaceChildren(...headings.map(({ level, title, block, line }) => {
+      const item = document.createElement('li');
+      item.style.paddingInlineStart = (level - 1) * .65 + 'rem';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = title;
+      button.onclick = () => {
+        if (block) {
+          block.scrollIntoView({ block: 'center' });
+          focus(block);
+        } else {
+          const lines = source.value.split('\n');
+          const offset = lines.slice(0, line).reduce((length, value) => length + value.length + 1, 0);
+          source.focus();
+          source.setSelectionRange(offset, offset + lines[line].length);
+        }
+      };
+      item.append(button);
+      return item;
+    }));
+  }
+
+  function reload() {
+    const plain = source.value;
+    area.replaceChildren();
+    for (const [block, original] of readBlocks(plain)) {
+      originals.set(block, { html: block.innerHTML, type: block.dataset.block, source: original });
+      area.append(block);
+    }
+    area.append(newBlock());
+    baseline = signature();
+    active = area.firstElementChild;
+    closeCommands();
+    updateOutline();
+  }
+
+  function closeCommands() {
+    commands.hidden = true;
+    visual.append(commands);
+  }
+
+  function changeType(type, clear = false) {
+    closeCommands();
+    const block = active?.isConnected ? active : area.lastElementChild;
+    if (clear || type === 'divider') block.replaceChildren();
+    if (type === 'code' || type === 'raw') block.textContent = block.innerText;
+    typeBlock(block, type);
+    if (type === 'divider') {
+      const next = block.nextElementSibling?.closest('[data-block]') || newBlock();
+      if (!next.isConnected) block.after(next);
+      focus(next);
+    } else focus(block);
+    closeCommands();
+    updateOutline();
+  }
+
+  function markCommand() {
+    for (const [index, button] of [...commands.children].entries()) {
+      button.classList.toggle('selected-command', index === commandIndex);
+    }
+  }
+
+  function updateCommands(block) {
+    const match = block.dataset.block === 'paragraph' && /^\/([^\n]*)$/.exec(block.textContent);
+    if (!match) return closeCommands();
+    const term = match[1].trim().toLowerCase();
+    const matches = Object.entries(types).filter(([type, names]) =>
+      type !== 'raw' && names.some((name) => name.toLowerCase().includes(term)));
+    if (!matches.length) return closeCommands();
+    commands.replaceChildren(...matches.map(([type, names]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = names[0];
+      button.onmousedown = (event) => event.preventDefault();
+      button.onclick = () => changeType(type, true);
+      return button;
+    }));
+    commandIndex = 0;
+    markCommand();
+    block.after(commands);
+    commands.hidden = false;
+  }
+
+  area.addEventListener('focusin', (event) => {
+    const block = event.target.closest('[data-block]');
+    if (block && block !== active) closeCommands();
+    if (block) active = block;
+  });
+  area.addEventListener('beforeinput', (event) => {
+    const block = event.target.closest('[data-block]');
+    if (block?.dataset.block === 'divider' && event.inputType.startsWith('insert')) event.preventDefault();
+  });
+  area.addEventListener('input', (event) => {
+    if (event.isComposing) return;
+    const block = event.target.closest('[data-block]');
+    if (block) updateCommands(block);
+    updateOutline();
+  });
+  area.addEventListener('compositionend', (event) => {
+    updateCommands(event.target);
+    updateOutline();
+  });
+  area.addEventListener('paste', (event) => {
+    if (event.target.dataset.block === 'divider') { event.preventDefault(); return; }
+    event.preventDefault();
+    document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+  });
+  area.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
+    const block = event.target.closest('[data-block]');
+    if (!block) return;
+    const type = block.dataset.block;
+    const range = window.getSelection();
+    if (!commands.hidden && ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) {
+      event.preventDefault();
+      if (event.key === 'Escape') closeCommands();
+      else if (event.key === 'Enter') commands.children[commandIndex].click();
+      else {
+        commandIndex = (commandIndex + commands.children.length + (event.key === 'ArrowDown' ? 1 : -1)) % commands.children.length;
+        markCommand();
+      }
+    } else if (event.key === ' ' && type === 'paragraph' && Object.hasOwn(shortcuts, block.textContent)
+      && range.isCollapsed && range.focusOffset === block.textContent.length) {
+      event.preventDefault();
+      changeType(shortcuts[block.textContent], true);
+    } else if (event.key === 'Enter' && !event.shiftKey && !['code', 'raw'].includes(type)) {
+      event.preventDefault();
+      const next = newBlock(['bullet', 'ordered'].includes(type) && block.textContent ? type : 'paragraph');
+      if (range.rangeCount && block.contains(range.anchorNode) && block.contains(range.focusNode)) {
+        range.deleteFromDocument();
+        const rest = range.getRangeAt(0).cloneRange();
+        rest.setEnd(block, block.childNodes.length);
+        next.append(rest.extractContents());
+      }
+      block.after(next);
+      focus(next);
+      updateOutline();
+    } else if (event.key === 'Backspace' && range.isCollapsed && (type === 'divider' || !block.textContent)) {
+      event.preventDefault();
+      const previous = block.previousElementSibling?.closest('[data-block]');
+      if (previous) { block.remove(); focus(previous); }
+      else changeType('paragraph', true);
+      updateOutline();
+    }
+  });
+
+  for (const button of root.querySelectorAll('[data-block-type]')) {
+    button.onmousedown = (event) => event.preventDefault();
+    button.onclick = () => changeType(button.dataset.blockType);
+  }
+
+  function showInline(open) {
+    inlineMenu.hidden = !open;
+    inlineToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  document.addEventListener('selectionchange', () => {
+    const current = window.getSelection();
+    const block = current.anchorNode?.parentElement?.closest('[data-block]');
+    if (block && area.contains(block)) {
+      selection = current.isCollapsed || !block.contains(current.focusNode) || block.contentEditable !== 'true'
+        ? null : current.getRangeAt(0).cloneRange();
+    }
+  });
+  inlineToggle.onmousedown = (event) => event.preventDefault();
+  inlineToggle.onclick = (event) => {
+    showInline(inlineMenu.hidden);
+    if (!inlineMenu.hidden && event.detail === 0) inlineMenu.querySelector('button').focus();
+  };
+  for (const button of inlineMenu.querySelectorAll('[data-mark]')) {
+    button.onmousedown = (event) => event.preventDefault();
+    button.onclick = () => {
+      showInline(false);
+      if (!selection || !area.contains(selection.commonAncestorContainer)) return;
+      const range = selection;
+      const mark = button.dataset.mark;
+      if (mark === 'mark' || mark === 'code') {
+        const existing = range.startContainer.parentElement.closest(mark);
+        if (existing?.contains(range.endContainer)) {
+          existing.replaceWith(...existing.childNodes);
+        } else {
+          const span = document.createElement(mark);
+          span.append(range.extractContents());
+          range.insertNode(span);
+          range.selectNodeContents(span);
+        }
+      } else {
+        const current = window.getSelection();
+        current.removeAllRanges();
+        current.addRange(range);
+        document.execCommand(mark);
+      }
+      updateOutline();
+    };
+  }
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest('.inline-format')) showInline(false);
+    if (!area.contains(event.target)) closeCommands();
+  });
+  inlineMenu.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { showInline(false); inlineToggle.focus(); }
+  });
+
+  toggle.onclick = () => {
+    const open = raw.hidden;
+    if (open) source.value = serialize();
+    raw.hidden = !open;
+    visual.hidden = open;
+    toggle.textContent = open ? '본문 편집' : 'Markdown 보기';
+    toggle.setAttribute('aria-pressed', String(open));
+    if (open) { updateOutline(); source.focus(); }
+    else { reload(); focus(active); }
+  };
+  source.addEventListener('input', updateOutline);
+  root.querySelector('[data-field="title"]').addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (raw.hidden) focus(area.firstElementChild);
+    else source.focus();
+  });
+
+  reload();
+  return {
+    value: () => raw.hidden ? serialize() : source.value,
+    clear: () => { source.value = ''; reload(); },
+  };
+}

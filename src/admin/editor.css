@@ -44,16 +44,11 @@
     #tn-flow-editor .field > span:first-child, #tn-flow-editor .field-label { display: block; color: var(--muted); font-size: 12px; font-weight: 620; }
     #tn-flow-editor .writer :where(input:not([type=file]),select,textarea) { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 7px 10px; }
     #tn-flow-editor .writer select { min-height: 36px; }
-    #tn-flow-editor .title { margin-bottom: 16px; }
-    #tn-flow-editor .title input { height: 49px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0 0 4px; font-size: clamp(23px, 4vw, 32px); letter-spacing: -.045em; font-weight: 720; }
-    #tn-flow-editor .edit-box { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-    #tn-flow-editor .editor-bar { min-height: 37px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 6px; border-bottom: 1px solid var(--line); padding: 3px 7px 3px 11px; }
+    #tn-flow-editor .title { flex: 1 1 12rem; min-width: 0; }
+    #tn-flow-editor .title input { height: 49px; border: 0; border-radius: 0; padding: 0 0 4px; font-size: clamp(23px, 4vw, 32px); letter-spacing: -.045em; font-weight: 720; }
     #tn-flow-editor .tools { display: flex; flex-wrap: wrap; gap: 2px; }
     #tn-flow-editor .tools button { min-width: 28px; height: 28px; background: transparent; border: 0; border-radius: 7px; padding: 1px 5px; white-space: nowrap; }
     #tn-flow-editor .tools button:hover { background: var(--tint); color: var(--blue); }
-    #tn-flow-editor .tools .symbol { font: 620 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    #tn-flow-editor .edit-box textarea { display: block; min-height: 214px; resize: vertical; border: 0; border-radius: 0 0 12px 12px; padding: 13px 12px 12px; font: 13px/1.78 ui-monospace, SFMono-Regular, Menlo, "Apple SD Gothic Neo", monospace; }
-    #tn-flow-editor .edit-box textarea:focus-visible { outline-offset: -2px; }
     #tn-flow-editor .settings { display: grid; gap: 13px; }
     #tn-flow-editor .settings textarea { min-height: 67px; resize: vertical; }
     #tn-flow-editor .meta-fold { margin-top: 12px; border-top: 1px solid var(--line); }
@@ -97,20 +92,6 @@
     #tn-flow-editor [data-list-preview] h2 { margin: 0 0 9px; font-size: clamp(23px,4vw,32px); line-height: 1.27; }
     #tn-flow-editor .list-preview-crumb, #tn-flow-editor .list-preview-hint { color: var(--muted); font-size: 13px; }
     #tn-flow-editor .list-preview-crumb { margin-bottom: 5px; }
-    #tn-flow-editor .article-head { display: grid; gap: 6px; margin-bottom: 13px; }
-    #tn-flow-editor .article-head .tag { width: fit-content; padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--blue); font-size: 11px; font-weight: 670; }
-    #tn-flow-editor .article-head h2 { font-size: clamp(22px, 3.5vw, 31px); font-weight: 740; line-height: 1.26; letter-spacing: -.046em; }
-    #tn-flow-editor .article-head p { color: var(--muted); font-size: 12px; }
-    #tn-flow-editor .article-copy { display: grid; gap: 7px; line-height: 1.65; font-size: 13px; }
-    #tn-flow-editor .article-copy h3 { margin-top: 3px; font-size: 15px; letter-spacing: -.02em; }
-    #tn-flow-editor .article-copy ul { padding-left: 19px; }
-    #tn-flow-editor .article-copy code { padding: 1px 4px; border-radius: 4px; background: var(--wash); }
-    #tn-flow-editor .article-copy pre { margin: 0; padding: 7px 9px; border-radius: 6px; background: var(--wash); white-space: pre-wrap; }
-    #tn-flow-editor .article-copy pre code { padding: 0; }
-    #tn-flow-editor [data-preview-toggle] > [data-display-preview] { display: none; }
-    #tn-flow-editor [data-preview-toggle].preview-open > [data-display-preview] { display: block; width: min(100%, 618px); margin-inline: auto; }
-    #tn-flow-editor [data-preview-toggle].preview-open > :not([data-display-preview]) { display: none; }
-    #tn-flow-editor .measure { box-sizing: border-box; position: absolute; inset: 0 auto auto 0; visibility: hidden; pointer-events: none; white-space: pre-wrap; overflow-wrap: break-word; }
     @media (max-width: 660px) {
       #tn-flow-editor .wiki { grid-template-columns: minmax(0,1fr); }
       #tn-flow-editor .sidebar { display: none; }
@@ -119,7 +100,6 @@
       #tn-flow-editor .writer { min-height: 480px; }
       #tn-flow-editor .mast-inner { flex-wrap: wrap; }
       #tn-flow-editor .work { padding-block-start: 19px; }
-      #tn-flow-editor .edit-box textarea { min-height: 183px; }
       #tn-flow-editor .thumb-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
       #tn-flow-editor .thumb-actions { margin-inline-start: 0; }
     }
@@ -217,3 +197,53 @@
     @media (pointer: coarse) {
       #tn-flow-editor .years button, #tn-flow-editor .activity-row summary, #tn-flow-editor .public-links a { min-height: 44px; min-width: 44px; }
     }
+
+#tn-flow-editor .post-editor { min-width: 0; }
+#tn-flow-editor .title-line,
+#tn-flow-editor .post-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+#tn-flow-editor .title-line { margin-block: 4px; }
+#tn-flow-editor .entry-category select { width: auto; max-width: 100%; border: 0; background: var(--wash); padding: 4px 8px; }
+#tn-flow-editor .post-actions .pill { min-height: 32px; padding-inline: 7px; }
+#tn-flow-editor [data-action="publish"]:not(.strong) { color: var(--blue); }
+#tn-flow-editor [data-action="delete"],
+#tn-flow-editor [data-delete-dialog] [value="delete"] { color: #9a393d; }
+#tn-flow-editor .post-author { color: var(--muted); margin-bottom: 14px; }
+#tn-flow-editor .tools { margin-bottom: 8px; }
+#tn-flow-editor .inline-format { position: relative; }
+#tn-flow-editor .format-menu {
+  display: grid; z-index: 2; padding: 4px; border: 1px solid var(--line);
+  border-radius: 8px; background: #fff; box-shadow: 0 4px 16px #19191914;
+}
+#tn-flow-editor .inline-format .format-menu { position: absolute; inset-block-start: 100%; inset-inline-end: 0; width: max-content; }
+#tn-flow-editor .format-menu button { display: flex; align-items: center; gap: .5rem; text-align: start; padding-inline: 6px; }
+#tn-flow-editor .format-menu button > :first-child { width: 1.7rem; text-align: center; }
+#tn-flow-editor .slash-menu { width: min(100%, 13rem); }
+#tn-flow-editor .slash-menu button { background: transparent; border: 0; border-radius: 6px; min-height: 30px; }
+#tn-flow-editor .slash-menu :is(button:hover, .selected-command) { background: var(--tint); color: var(--blue); }
+#tn-flow-editor .body-editor { min-height: 12rem; font-size: 15px; }
+#tn-flow-editor .writing-block { min-height: 1.8em; padding: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#tn-flow-editor .writing-block:focus, #tn-flow-editor .title input:focus { outline: none; }
+#tn-flow-editor .writing-block[data-block="h1"] { font-size: 1.6em; font-weight: 710; }
+#tn-flow-editor .writing-block[data-block="h2"] { font-size: 1.35em; font-weight: 690; }
+#tn-flow-editor .writing-block[data-block="h3"] { font-size: 1.12em; font-weight: 650; }
+#tn-flow-editor .writing-block[data-block="quote"] { border-inline-start: 3px solid var(--line); padding-inline-start: .8rem; }
+#tn-flow-editor .writing-block[data-block="callout"] { background: #faf0dc; border-radius: 7px; padding: .5rem .75rem; }
+#tn-flow-editor .writing-block[data-block="divider"] { position: relative; }
+#tn-flow-editor .writing-block[data-block="divider"]::before { position: absolute; inset: 50% 0 auto; content: ""; border-top: 1px solid var(--line); }
+#tn-flow-editor .writing-block[data-block="divider"]:focus::before { border-color: var(--blue); }
+#tn-flow-editor .writing-block:is([data-block="bullet"], [data-block="ordered"]) { display: list-item; margin-inline-start: 1.35rem; }
+#tn-flow-editor .writing-block[data-block="ordered"] { list-style: decimal; }
+#tn-flow-editor .writing-block:is([data-block="code"], [data-block="raw"]) {
+  padding: .5rem .75rem; border-radius: 7px; background: var(--wash); font: 13px/1.65 ui-monospace, monospace;
+}
+#tn-flow-editor .writing-block code { padding: .12em .3em; background: var(--wash); border-radius: .25em; }
+#tn-flow-editor .writing-block mark, #tn-flow-editor .inline-format mark { background: #ffe49a; }
+#tn-flow-editor .writing-block img { max-width: 100%; height: auto; }
+#tn-flow-editor .markdown-source textarea { font: 13px/1.65 ui-monospace, monospace; }
+#tn-flow-editor .list-preview { padding-block: 8px; border-block: 1px solid var(--line); }
+#tn-flow-editor .post-delete-dialog {
+  width: min(22rem, calc(100% - 32px)); padding: 18px; border: 1px solid var(--line); border-radius: 12px;
+}
+#tn-flow-editor .post-delete-dialog::backdrop { background: #151c2940; }
+#tn-flow-editor .post-delete-dialog p { margin-block: .5rem; }
+#tn-flow-editor .post-delete-dialog .post-actions { justify-content: flex-end; }

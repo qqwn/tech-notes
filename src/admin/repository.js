@@ -108,17 +108,20 @@ export async function openRepository() {
     return files.get(file);
   }
 
-  async function commit(message, changes) {
+  async function commit(message, changes, removedPaths = []) {
     const additions = await Promise.all(changes.map(async ({ path, text, file }) => ({
       path,
       contents: encodeBytes(file ? new Uint8Array(await file.arrayBuffer()) : new TextEncoder().encode(text)),
     })));
+    const fileChanges = {};
+    if (additions.length) fileChanges.additions = additions;
+    if (removedPaths.length) fileChanges.deletions = removedPaths.map((path) => ({ path }));
     const result = await request('/graphql', {
       method: 'POST',
       body: JSON.stringify({
         query: 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }',
         variables: { input: { branch: { repositoryNameWithOwner: repo, refName: 'main' },
-          expectedHeadOid: head, message: { headline: message }, fileChanges: { additions } } },
+          expectedHeadOid: head, message: { headline: message }, fileChanges } },
       }),
     });
     const saved = result.data?.createCommitOnBranch?.commit;

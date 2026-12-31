@@ -7,14 +7,12 @@
           <span class="crumb">관리</span>
           <button type="button" class="header-sign-out" data-sign-out>로그아웃</button>
         </div>
-        <nav class="admin-nav" aria-label="관리 메뉴">
-          <span class="pill" data-admin-panel="article" aria-current="page">글쓰기</span>
+        <nav class="admin-nav" aria-label="관리 메뉴" data-admin-panel="profile" hidden>
           <span class="pill" data-admin-panel="profile" hidden aria-current="page">프로필 관리</span>
         </nav>
         <div class="actions" data-admin-panel="article">
           <button class="pill" type="button" data-action="save">초안 저장</button>
-          <button class="pill" type="button" data-action="preview" aria-pressed="false">미리보기</button>
-          <button class="pill strong" type="button" data-action="publish">발행</button>
+          <button class="pill" type="button" data-action="source" aria-pressed="false">Markdown 보기</button>
         </div>
         <div class="actions" data-admin-panel="profile" hidden><button class="pill strong" type="button" data-save-profile>프로필 저장</button></div>
       </div>
@@ -31,30 +29,57 @@
           <ol class="outline" data-outline></ol>
         </nav>
       </aside>
-      <div data-preview-toggle>
-        <h1 data-writer-heading>글쓰기</h1>
-        <label class="field title">
-          <span>제목</span>
-          <input type="text" data-field="title" placeholder="글 제목" maxlength="120">
+      <div class="post-editor">
+        <label class="entry-category">
+          <span class="sr-only">카테고리</span>
+          <select data-field="category" required><option value="">카테고리 선택</option></select>
         </label>
-        <label class="field entry-category">
-          <span>카테고리</span>
-          <select data-field="category" required>
-            <option value="">카테고리 선택</option>
-          </select>
-        </label>
-        <div class="edit-box">
-          <div class="editor-bar">
-            <span class="field-label">본문 · Markdown</span>
-            <div class="tools" role="group" aria-label="Markdown 서식">
-              <button class="symbol" type="button" data-format="heading" aria-label="소제목 추가" data-tooltip="소제목">H2</button>
-              <button class="symbol" type="button" data-format="bold" aria-label="굵게" data-tooltip="굵게">B</button>
-              <button class="symbol" type="button" data-format="code" aria-label="인라인 코드" data-tooltip="인라인 코드">&lt;/&gt;</button>
-              <button class="symbol" type="button" data-format="list" aria-label="목록 항목" data-tooltip="목록">•</button>
-            </div>
+        <div class="title-line">
+          <label class="title"><span class="sr-only">글 제목</span>
+            <input type="text" data-field="title" placeholder="제목을 입력하세요" maxlength="120">
+          </label>
+          <div class="post-actions" role="group" aria-label="글 관리">
+            <button class="pill strong" type="button" data-action="publish">발행</button>
+            <button class="pill" type="button" data-action="delete">초안 삭제</button>
           </div>
-          <textarea data-field="body" rows="8" aria-label="Markdown 본문" placeholder="본문을 입력하세요" spellcheck="false"></textarea>
         </div>
+        <p class="post-author" data-profile-output="name" data-saved-profile></p>
+        <div data-visual-editor>
+          <div class="tools" role="group" aria-label="블록 서식">
+            <button type="button" data-block-type="paragraph">본문</button>
+            <button type="button" data-block-type="h1">제목 1</button>
+            <button type="button" data-block-type="h2">제목 2</button>
+            <button type="button" data-block-type="h3">제목 3</button>
+            <button type="button" data-block-type="bullet">목록</button>
+            <button type="button" data-block-type="code">코드 블록</button>
+            <span class="inline-format">
+              <button type="button" data-inline-toggle aria-label="글자 서식" aria-controls="inline-format-options" aria-expanded="false">⋮</button>
+              <span id="inline-format-options" class="format-menu" role="group" aria-label="선택한 글자 서식" hidden>
+                <button type="button" data-mark="bold"><b aria-hidden="true">B</b>굵게</button>
+                <button type="button" data-mark="italic"><i aria-hidden="true">I</i>기울임</button>
+                <button type="button" data-mark="strikeThrough"><s aria-hidden="true">S</s>취소선</button>
+                <button type="button" data-mark="mark"><mark aria-hidden="true">A</mark>하이라이트</button>
+                <button type="button" data-mark="code"><code aria-hidden="true">&#96;x&#96;</code>인라인 코드</button>
+              </span>
+            </span>
+          </div>
+          <div class="body-editor" data-blocks aria-label="글 본문"></div>
+          <div class="format-menu slash-menu" data-commands role="group" aria-label="블록 명령" hidden></div>
+        </div>
+        <label class="field markdown-source" data-markdown-source hidden>
+          <span>Markdown 원문</span>
+          <textarea data-field="body" rows="12" spellcheck="false"></textarea>
+        </label>
+        <dialog class="post-delete-dialog" data-delete-dialog aria-labelledby="post-delete-title">
+          <form method="dialog">
+            <h2 id="post-delete-title">이 초안을 삭제할까요?</h2>
+            <p data-delete-detail></p>
+            <div class="post-actions">
+              <button class="pill" value="cancel" autofocus>취소</button>
+              <button class="pill" value="delete">삭제</button>
+            </div>
+          </form>
+        </dialog>
         <details class="meta-fold">
           <summary>글 설정</summary>
           <div class="settings">
@@ -76,21 +101,16 @@
                 <summary>공통 기본 이미지 10종</summary>
                 <div class="thumb-grid" data-default-thumbnail-grid role="group" aria-label="공통 기본 이미지 시안"></div>
               </details>
+              <section class="list-preview" data-display-preview aria-label="목록 미리보기" hidden>
+                <div class="preview-bar" role="group" aria-label="목록 종류">
+                  <button class="pill" type="button" data-preview-mode="all" aria-pressed="true">전체 글</button>
+                  <button class="pill" type="button" data-preview-mode="category" aria-pressed="false">카테고리 목록</button>
+                </div>
+                <div data-list-preview></div>
+              </section>
             </section>
           </div>
         </details>
-        <div data-display-preview>
-          <div class="preview-bar" role="group" aria-label="미리보기 화면">
-            <button class="pill" type="button" data-preview-mode="article" aria-pressed="true">글 본문</button>
-            <button class="pill" type="button" data-preview-mode="all" aria-pressed="false">전체 글</button>
-            <button class="pill" type="button" data-preview-mode="category" aria-pressed="false">카테고리 목록</button>
-          </div>
-          <article aria-label="글 미리보기" data-article-preview>
-            <div class="article-head"><span class="tag" data-output="category"></span><h2 data-output="title"></h2><p data-profile-output="name" data-saved-profile></p></div>
-            <div class="article-copy" data-output="body"></div>
-          </article>
-          <div data-list-preview hidden></div>
-        </div>
       </div>
     </section>
 
