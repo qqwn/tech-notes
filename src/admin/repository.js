@@ -77,7 +77,7 @@ export function readNote(source) {
 }
 
 export function writeNote({ data, body }) {
-  return '---\n' + stringify(data) + '---\n\n' + body.trimEnd() + '\n';
+  return '---\n' + stringify(data, { schema: 'yaml-1.1' }) + '---\n\n' + body.trimEnd() + '\n';
 }
 
 export function noteFile(id) {
