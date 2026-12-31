@@ -3,7 +3,7 @@ title: "페이지 테이블"
 summary: "가상 페이지와 물리 프레임이 어떻게 연결되는지 정리합니다."
 category: os
 published: "2026-11-18"
-illustration: table
+thumbnail: images/thumbnails/operating-systems.webp
 example: true
 ---
 

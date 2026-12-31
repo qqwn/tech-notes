@@ -1,4 +1,5 @@
 ---
+import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
 import Profile from '../../components/Profile.astro';
 import profile from '../../data/profile.json';
@@ -7,20 +8,20 @@ const byYear = Object.groupBy(profile.activities, ({ date }) => date.slice(0, 4)
 const years = Object.keys(byYear).sort();
 ---
 <Base title="프로필" section="profile" sidebar={false}>
-  <Profile placement="detail" />
+  <div class="page-actions"><Profile placement="detail" /><ManageLink action="profile" /></div>
   {!!years.length && (
     <section class="activity" aria-labelledby="activity-heading">
       <h2 id="activity-heading">활동 연대표</h2>
       <nav aria-label="활동 연도" class="year-nav">
-        {years.map((year) => <a href={'#year-' + year}>{year}</a>)}
+        {years.map((year) => <button type="button" data-year={year} aria-pressed={year === years.at(-1) ? "true" : "false"}>{year}</button>)}
       </nav>
       {years.map((year) => (
-        <section id={'year-' + year} aria-label={year + '년 활동'}>
+        <section id={'year-' + year} data-activity-year={year} aria-label={year + '년 활동'} hidden={year !== years.at(-1)}>
           <ol class="timeline">
-            {byYear[year]?.toSorted((left, right) => left.date.localeCompare(right.date)).map(({ date, title, summary }) => (
+            {byYear[year]?.toSorted((left, right) => left.date.localeCompare(right.date)).map(({ date, title, summary, ...activity }) => (
               <li>
                 <time datetime={date}>{Number(date.slice(5))}월</time>
-                <div><h3>{title}</h3><p>{summary}</p></div>
+                <div><h3>{title}</h3><p>{summary}</p>{'detail' in activity && activity.detail && <p>{activity.detail}</p>}</div>
               </li>
             ))}
           </ol>
@@ -29,3 +30,12 @@ const years = Object.keys(byYear).sort();
     </section>
   )}
 </Base>
+<script>
+  const years = document.querySelectorAll<HTMLButtonElement>('[data-year]');
+  for (const year of years) year.addEventListener('click', () => {
+    for (const button of years) button.setAttribute('aria-pressed', String(button === year));
+    for (const panel of document.querySelectorAll<HTMLElement>('[data-activity-year]')) {
+      panel.hidden = panel.dataset.activityYear !== year.dataset.year;
+    }
+  });
+</script>

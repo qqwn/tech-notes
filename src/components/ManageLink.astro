@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import { sitePath } from '../lib/blog';
+
+const { action = 'write', category = '', note = '', class: extra = '' } = Astro.props;
+const labels = { write: '글쓰기', edit: '글 수정', profile: '프로필 수정' };
+const params = new URLSearchParams({ action, from: Astro.url.pathname });
+if (category) params.set('category', category);
+if (note) params.set('note', note);
+---
+<a href={sitePath('admin/') + '?' + params} class:list={['manage-action', extra]} data-owner hidden>
+  <Icon name={action === 'write' ? 'square-pen' : 'pencil'} />{labels[action as keyof typeof labels]}
+</a>

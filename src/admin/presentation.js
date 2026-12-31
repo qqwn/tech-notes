@@ -1,0 +1,34 @@
+import MarkdownIt from 'markdown-it';
+import thumbnailGroups from '../data/thumbnails.json';
+
+export const markdown = new MarkdownIt({ linkify: true });
+export const defaultThumbnail = 'images/thumbnails/default-quiet-note.webp';
+export const thumbnailGroupsByName = thumbnailGroups;
+export const imagePath = (id) => 'images/thumbnails/' + id + '.webp';
+export const publicPath = (path = '') => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path;
+
+export function inputImage(input) {
+  const file = input.files?.[0];
+  const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+    'image/gif': 'gif', 'image/avif': 'avif' };
+  if (!file) return null;
+  const extension = extensions[file.type];
+  if (!extension || file.size > 2 * 1024 * 1024) throw new Error('2 MB 이하의 JPG, PNG, WebP, GIF, AVIF 이미지를 선택하세요.');
+  return { file, path: 'images/uploads/' + crypto.randomUUID() + '.' + extension };
+}
+
+export function imageUrl(path) {
+  if (path?.startsWith('https://') || path?.startsWith('blob:')) return path;
+  if (path?.startsWith(publicPath())) return path;
+  return publicPath(path?.replace(/^\/+/, '') || defaultThumbnail);
+}
+
+export function showCommit(status, commit, path) {
+  const link = document.createElement('a');
+  link.href = commit.url;
+  link.textContent = '커밋 보기';
+  const page = document.createElement('a');
+  page.href = path;
+  page.textContent = '공개 페이지 열기';
+  status.replaceChildren('저장했습니다. GitHub Pages 배포가 끝나면 반영됩니다. ', link, ' · ', page);
+}

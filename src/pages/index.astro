@@ -6,7 +6,7 @@ import { getNotes, sitePath } from '../lib/blog';
 
 const recent = (await getNotes()).slice(0, 3);
 ---
-<Base sidebarProfile={false}>
+<Base sidebarProfile={false} headerWrite>
   <Profile />
   <section class="recent" aria-labelledby="recent-heading">
     <div class="section-heading">

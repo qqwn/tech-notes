@@ -5,6 +5,7 @@ import { sitePath, thumbnailPath } from '../lib/blog';
 
 const { placement = 'hero' } = Astro.props;
 const Heading = placement === 'sidebar' ? 'p' : 'h1';
+const role = 'role' in profile ? String(profile.role) : '';
 const initial = profile.name.slice(0, 1);
 ---
 <section class:list={['profile', 'profile--' + placement]} aria-label="작성자 프로필">
@@ -16,9 +17,10 @@ const initial = profile.name.slice(0, 1);
     <Heading class="profile-name">
       {placement === 'detail' ? profile.name : <a href={sitePath('profile/')}>{profile.name}</a>}
     </Heading>
+    {placement === 'detail' && role && <p class="profile-role">{role}</p>}
     {placement !== 'sidebar' && <p class="profile-bio">{profile.bio}</p>}
     <div class="profile-links">
-      <a href={profile.github}><Icon name="github" /> GitHub</a>
+      {profile.github && <a href={profile.github}><Icon name="github" /> GitHub</a>}
       {profile.linkedin && <a href={profile.linkedin}><Icon name="linkedin" /> LinkedIn</a>}
     </div>
   </div>

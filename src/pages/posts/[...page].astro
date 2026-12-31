@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import Pagination from '../../components/Pagination.astro';
@@ -12,7 +13,7 @@ export const getStaticPaths = (async ({ paginate }) =>
 const { page } = Astro.props;
 ---
 <Base title="전체 글" section="posts">
-  <h1 class="page-title">전체 글</h1>
+  <div class="page-actions"><h1 class="page-title">전체 글</h1><ManageLink /></div>
   <PostList notes={page.data} />
   <Pagination page={page} path="posts/" />
 </Base>

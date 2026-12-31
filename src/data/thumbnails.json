@@ -1,0 +1,86 @@
+{
+  "thumbnail": [
+    {
+      "id": "operating-systems",
+      "label": "운영체제"
+    },
+    {
+      "id": "memory",
+      "label": "메모리"
+    },
+    {
+      "id": "machine-learning",
+      "label": "머신러닝"
+    },
+    {
+      "id": "networks",
+      "label": "네트워크"
+    },
+    {
+      "id": "databases",
+      "label": "데이터베이스"
+    },
+    {
+      "id": "algorithms",
+      "label": "알고리즘"
+    },
+    {
+      "id": "programming",
+      "label": "프로그래밍"
+    },
+    {
+      "id": "web-development",
+      "label": "웹 개발"
+    },
+    {
+      "id": "deployment",
+      "label": "배포"
+    },
+    {
+      "id": "robotics",
+      "label": "로보틱스"
+    }
+  ],
+  "default-thumbnail": [
+    {
+      "id": "default-note",
+      "label": "접힌 노트"
+    },
+    {
+      "id": "default-mosaic",
+      "label": "모듈 격자"
+    },
+    {
+      "id": "default-orbit",
+      "label": "궤도와 점"
+    },
+    {
+      "id": "default-blueprint",
+      "label": "블루프린트"
+    },
+    {
+      "id": "default-bookmark",
+      "label": "북마크"
+    },
+    {
+      "id": "default-quiet-note",
+      "label": "여백 메모"
+    },
+    {
+      "id": "default-muted-grid",
+      "label": "옅은 도트"
+    },
+    {
+      "id": "default-paper-stack",
+      "label": "종이 두 장"
+    },
+    {
+      "id": "default-pale-box",
+      "label": "얇은 모눈"
+    },
+    {
+      "id": "default-soft-line",
+      "label": "파란 밑줄"
+    }
+  ]
+}

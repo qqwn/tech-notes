@@ -1,0 +1,173 @@
+<div id="tn-flow-editor" lang="ko" hidden>
+<section class="writer" aria-label="tech-notes 관리">
+    <header class="mast">
+      <div class="mast-inner">
+        <div class="brand-group"><span class="brand">tech-notes</span><span class="crumb">관리</span></div>
+        <nav class="admin-nav" aria-label="관리 메뉴">
+          <span class="pill" data-admin-panel="article" aria-current="page">글쓰기</span>
+          <span class="pill" data-admin-panel="profile" hidden aria-current="page">프로필 관리</span>
+        </nav>
+        <div class="actions" data-admin-panel="article">
+          <button class="pill" type="button" data-action="save">초안 저장</button>
+          <button class="pill" type="button" data-action="preview" aria-pressed="false">미리보기</button>
+          <button class="pill strong" type="button" data-action="publish">발행</button>
+        </div>
+        <div class="actions" data-admin-panel="profile" hidden><button class="pill strong" type="button" data-save-profile>프로필 저장</button></div>
+      </div>
+        <button type="button" class="pill" data-sign-out>로그아웃</button>
+    </header>
+    <div class="entry-return">
+      <button class="pill" type="button" data-return-reader>← <span data-return-label>블로그</span></button>
+    </div>
+    <div class="admin-post" data-admin-panel="article">
+    <section class="work grid wiki">
+      <aside class="sidebar">
+        <div class="owner"><span class="owner-mark" aria-hidden="true"><span data-photo-initial data-saved-profile></span><img alt="" data-photo-image data-saved-profile hidden></span><strong data-profile-output="name" data-saved-profile></strong></div>
+        <nav aria-label="본문 목차">
+          <span class="field-label">본문 목차</span>
+          <ol class="outline" data-outline></ol>
+        </nav>
+      </aside>
+      <div data-preview-toggle>
+        <h1 data-writer-heading>글쓰기</h1>
+        <label class="field title">
+          <span>제목</span>
+          <input type="text" data-field="title" placeholder="글 제목" maxlength="120">
+        </label>
+        <label class="field entry-category">
+          <span>카테고리</span>
+          <select data-field="category" required>
+            <option value="">카테고리 선택</option>
+          </select>
+        </label>
+        <div class="edit-box">
+          <div class="editor-bar">
+            <span class="field-label">본문 · Markdown</span>
+            <div class="tools" role="group" aria-label="Markdown 서식">
+              <button class="symbol" type="button" data-format="heading" aria-label="소제목 추가" data-tooltip="소제목">H2</button>
+              <button class="symbol" type="button" data-format="bold" aria-label="굵게" data-tooltip="굵게">B</button>
+              <button class="symbol" type="button" data-format="code" aria-label="인라인 코드" data-tooltip="인라인 코드">&lt;/&gt;</button>
+              <button class="symbol" type="button" data-format="list" aria-label="목록 항목" data-tooltip="목록">•</button>
+            </div>
+          </div>
+          <textarea data-field="body" rows="8" aria-label="Markdown 본문" placeholder="본문을 입력하세요" spellcheck="false"></textarea>
+        </div>
+        <details class="meta-fold">
+          <summary>글 설정</summary>
+          <div class="settings">
+            <label class="field">
+              <span>목록 설명</span>
+              <textarea rows="2" data-field="summary" maxlength="160" placeholder="목록에 표시할 한두 문장"></textarea>
+            </label>
+            <section class="field" aria-label="썸네일 선택">
+              <div class="thumb-tools">
+                <span class="thumb-preview"><span data-no-thumbnail aria-hidden="true"><i data-lucide="image"></i></span><img data-thumbnail alt="선택한 썸네일" hidden></span>
+                <div class="thumb-tools-copy"><strong>썸네일</strong><span data-thumbnail-label aria-live="polite">선택한 이미지 없음</span></div>
+                <div class="thumb-actions">
+                  <button class="pill" type="button" data-action="preview-list">목록 미리보기</button>
+                  <label class="upload">이미지 업로드<input type="file" data-image-input accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label="썸네일 이미지 업로드"></label>
+                </div>
+              </div>
+              <div class="thumb-grid" data-thumbnail-grid role="group" aria-label="썸네일 선택지"></div>
+              <details class="default-thumbs">
+                <summary>공통 기본 이미지 10종</summary>
+                <div class="thumb-grid" data-default-thumbnail-grid role="group" aria-label="공통 기본 이미지 시안"></div>
+              </details>
+            </section>
+          </div>
+        </details>
+        <div data-display-preview>
+          <div class="preview-bar" role="group" aria-label="미리보기 화면">
+            <button class="pill" type="button" data-preview-mode="article" aria-pressed="true">글 본문</button>
+            <button class="pill" type="button" data-preview-mode="all" aria-pressed="false">전체 글</button>
+            <button class="pill" type="button" data-preview-mode="category" aria-pressed="false">카테고리 목록</button>
+          </div>
+          <article aria-label="글 미리보기" data-article-preview>
+            <div class="article-head"><span class="tag" data-output="category"></span><h2 data-output="title"></h2><p data-profile-output="name" data-saved-profile></p></div>
+            <div class="article-copy" data-output="body"></div>
+          </article>
+          <div data-list-preview hidden></div>
+        </div>
+      </div>
+    </section>
+
+    </div>
+    <section class="work profile-work" data-admin-panel="profile" hidden>
+      <div class="profile-heading"><h1>프로필 수정</h1><p class="profile-status" aria-live="polite"></p></div>
+      <div class="profile-layout">
+        <form class="profile-form" novalidate>
+          <h2>기본 정보</h2>
+          <div class="photo-editor">
+            <span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span>
+            <div class="photo-tools">
+              <span class="field-label">프로필 사진</span>
+              <div class="photo-buttons">
+                <label class="upload">사진 변경<input type="file" data-profile-photo accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label="프로필 사진 변경"></label>
+                <button class="pill" type="button" data-remove-photo hidden>사진 삭제</button>
+              </div>
+            </div>
+          </div>
+          <div class="profile-fields">
+            <label class="field"><span>이름</span><input type="text" maxlength="50" data-profile-field="name" required></label>
+            <label class="field"><span>소속 · 역할</span><input type="text" maxlength="80" data-profile-field="role" placeholder="학교, 팀 또는 현재 역할"></label>
+            <label class="field full"><span>소개</span><textarea rows="2" maxlength="240" data-profile-field="bio"></textarea></label>
+            <label class="field"><span>GitHub 주소</span><input type="url" maxlength="200" data-profile-field="github" placeholder="https://github.com/…"></label>
+            <label class="field"><span>LinkedIn 주소</span><input type="url" maxlength="200" data-profile-field="linkedin" placeholder="https://www.linkedin.com/in/…"></label>
+          </div>
+          <section class="activity-editor" aria-label="활동 연대표 편집">
+            <div class="section-bar"><h2>활동 연대표</h2><button class="pill activity-add" type="button" data-add-activity>＋ 활동 추가</button></div>
+            <div data-edit-activities></div>
+          </section>
+        </form>
+        <aside class="profile-preview" aria-label="공개 프로필 미리보기">
+          <h2>공개 프로필 미리보기</h2>
+          <div class="preview-tabs" role="group" aria-label="프로필 표시 위치">
+            <button class="pill" type="button" data-profile-view="home" aria-pressed="true">홈 상단</button>
+            <button class="pill" type="button" data-profile-view="sidebar" aria-pressed="false">사이드바</button>
+            <button class="pill" type="button" data-profile-view="detail" aria-pressed="false">상세 프로필</button>
+          </div>
+          <div class="profile-window">
+            <div class="mini-mast"><b class="brand">tech-notes</b><span class="mini-page" data-preview-label>홈</span></div>
+            <div class="preview-page" data-preview-page="home">
+              <div class="profile-card profile-home">
+                <span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span>
+                <div><strong class="profile-name" data-profile-output="name"></strong><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
+              </div>
+              <div class="mini-feed"><h3>최근 글</h3></div>
+            </div>
+            <div class="preview-page" data-preview-page="sidebar" hidden>
+              <div class="profile-card profile-side">
+                <div class="profile-identity"><span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span><strong class="profile-name" data-profile-output="name"></strong></div>
+                <div><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
+              </div>
+              <div class="mini-feed side-feed"><h3>전체 글</h3></div>
+            </div>
+            <div class="preview-page" data-preview-page="detail" hidden>
+              <div class="profile-card profile-detail">
+                <span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span>
+                <div><strong class="profile-name" data-profile-output="name"></strong><p class="profile-meta" data-profile-output="role"></p><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
+              </div>
+              <div class="years" role="group" aria-label="활동 연도" data-years></div>
+              <ol class="public-activities" data-public-activities></ol>
+              <p class="profile-meta" data-no-activities hidden>이 연도에 표시할 활동이 아직 없어요.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  <div class="foot" data-status aria-live="polite"></div>
+  </section>
+
+  <template data-activity-template>
+    <details class="activity-row">
+      <summary><time></time><strong></strong></summary>
+      <div class="activity-fields">
+        <label class="field"><span>활동 시기</span><input type="month" data-event-field="date" required></label>
+        <label class="field"><span>활동명</span><input type="text" maxlength="70" data-event-field="title" required></label>
+        <label class="field full"><span>한 줄 설명</span><input type="text" maxlength="140" data-event-field="summary"></label>
+        <label class="field full"><span>상세 설명</span><textarea rows="2" maxlength="280" data-event-field="detail"></textarea></label>
+        <button class="pill full" type="button" data-remove-activity>활동 삭제</button>
+      </div>
+    </details>
+  </template>
+</div>

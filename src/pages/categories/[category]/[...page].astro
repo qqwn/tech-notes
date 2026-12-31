@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import ManageLink from '../../../components/ManageLink.astro';
 import Base from '../../../layouts/Base.astro';
 import PostList from '../../../components/PostList.astro';
 import Pagination from '../../../components/Pagination.astro';
@@ -21,7 +22,7 @@ const { category, page } = Astro.props;
 ---
 <Base title={category.name} section="categories" currentCategory={category.id}>
   <nav class="breadcrumb" aria-label="현재 위치"><a href={sitePath('categories/')}>카테고리</a></nav>
-  <h1 class="page-title">{category.name}</h1>
+  <div class="page-actions"><h1 class="page-title">{category.name}</h1><button type="button" class="manage-action category-mobile" data-owner data-category-mobile hidden>카테고리 관리</button><ManageLink category={category.id} /></div>
   <PostList notes={page.data} />
   <Pagination page={page} path={'categories/' + category.id + '/'} />
 </Base>

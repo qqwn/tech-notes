@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
+import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
 import { categoryPath, formatDate, getCategory, getNotes, notePath } from '../../lib/blog';
 
@@ -21,10 +22,10 @@ const index = categoryNotes.findIndex(({ id }) => id === note.id);
 const previous = categoryNotes[index - 1];
 const next = categoryNotes[index + 1];
 ---
-<Base title={data.title} description={data.summary} currentCategory={category.id}>
+<Base title={data.title} description={data.summary} currentCategory={category.id} headerWrite>
   <article>
     <nav class="breadcrumb" aria-label="현재 위치"><a href={categoryPath(category.id)}>{category.name}</a></nav>
-    <h1 class="page-title article-title">{data.title}</h1>
+    <div class="page-actions"><h1 class="page-title article-title">{data.title}</h1><ManageLink action="edit" note={note.id} /></div>
     <p class="article-summary">{data.summary}</p>
     <div class="article-meta post-meta">
       <time datetime={data.published}>{formatDate(data.published)}</time>

@@ -3,7 +3,7 @@
   --ink: #17191d;
   --muted: #565e6b;
   --rule: #e6e8ed;
-  --blue: #2457a5;
+  --blue: #2458ad;
   --selected: #ebf2ff;
   --wash: #f5f7fa;
   --gutter: clamp(1.125rem, 5vw, 3.125rem);
@@ -150,7 +150,7 @@ img { display: block; max-width: 100%; }
   .article-grid .prose { grid-column: 1; grid-row: 1; }
 }
 
-@media (max-width: 42rem) {
+@media (max-width: 618px) {
   .stage { grid-template-columns: 1fr; }
   .sidebar { display: none; }
   .profile { --avatar-size: clamp(4.75rem, 20vw, 7rem); }
@@ -163,3 +163,55 @@ img { display: block; max-width: 100%; }
   .post-title { font-size: 1.0625rem; }
   .post-summary { font-size: .875rem; }
 }
+
+[hidden] { display: none !important; }
+.stage--wide { max-width: 74rem; }
+.icon > svg { display: block; width: 100%; height: 100%; }
+.category-nav a .icon, .section-heading h2 .icon { color: var(--blue); }
+.thumbnail--default { background: #faf0dc; }
+.page-actions { display: flex; flex-wrap: wrap; align-items: start; gap: .65rem; }
+.page-actions > :first-child { flex: 1 0 min(100%, 12rem); }
+.page-actions .manage-action { margin-block: .25rem 1rem; }
+.article-title { min-width: 0; }
+.manage-action, .category-tool, .year-nav button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  color: var(--blue); background: #fff; border: 1px solid #a7bcdf; border-radius: 999px;
+  font-size: .875rem; font-weight: 640; cursor: pointer; padding: .35rem .75rem;
+}
+.manage-action:hover, .category-tool:hover, .year-nav button:hover { background: var(--selected); text-decoration: none; }
+.category-toolbar, .category-nav li { display: flex; align-items: center; gap: .25rem; }
+.category-toolbar p, .category-nav li a { flex: 1; }
+.category-toolbar p { margin-bottom: 0; }
+.category-toolbar { margin-bottom: .55rem; }
+.category-tool { border-color: transparent; padding-inline: .3rem; }
+.category-mobile { display: none; }
+.year-nav { justify-content: space-evenly; }
+.year-nav button { border-color: transparent; }
+.year-nav button[aria-pressed="true"] { background: var(--selected); border-color: #a7bcdf; }
+.profile-role { color: var(--muted); margin-top: .25rem; }
+.admin-login [role="status"] { margin-top: .6rem; }
+body:has(#tn-flow-editor:not([hidden])) .site-header { display: none; }
+body:has(#tn-flow-editor:not([hidden])) .stage { padding-top: 1rem; }
+.category-dialog { max-width: min(26rem, calc(100% - 2rem)); width: 100%; border: 1px solid var(--rule); border-radius: .75rem; padding: 1.25rem; color: var(--ink); }
+.category-dialog::backdrop { background: #1919194d; }
+.category-dialog form, .category-dialog fieldset, .category-dialog .dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.category-dialog :is(h2, p, label, fieldset) { flex-basis: 100%; }
+.category-dialog :is(input, select) { font: inherit; max-width: 100%; }
+.category-dialog .dialog-actions { margin-top: .7rem; }
+.category-dialog [data-danger] { color: #913e39; }
+@media (max-width: 618px) {
+  .header-inner { flex-wrap: wrap; }
+  .category-mobile { display: inline-flex; }
+}
+.category-editor-panel { margin-block: .5rem; padding: .65rem; background: var(--wash); border-radius: .6rem; }
+.category-editor-panel form { display: flex; flex-wrap: wrap; gap: .4rem; }
+.category-editor-panel :is(strong, p, label) { flex-basis: 100%; }
+.category-editor-panel :is(input, select) { min-width: 0; max-width: 100%; }
+.category-nav :is(li, .category-toolbar):has(.category-editor-panel) { flex-wrap: wrap; }
+.category-nav .category-editor-panel { flex-basis: 100%; }
+.category-icon-grid { display: flex; flex-wrap: wrap; gap: .25rem; border: 0; padding: 0; margin: 0; }
+.category-icon-grid legend { font-size: .875rem; color: var(--muted); }
+.category-icon-grid label { position: relative; display: inline-grid; place-items: center; flex: 0 0 1.9rem; min-height: 1.9rem; border: 1px solid var(--rule); border-radius: .4rem; color: var(--blue); cursor: pointer; }
+.category-icon-grid label:has(:checked) { border-color: var(--blue); background: var(--selected); }
+.category-icon-grid label:has(:focus-visible) { outline: 2px solid var(--blue); }
+.category-icon-grid input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }

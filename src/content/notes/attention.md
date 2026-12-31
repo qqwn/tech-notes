@@ -3,7 +3,7 @@ title: "어텐션은 왜 필요한가"
 summary: "입력 중 어느 부분을 참고할지 가중치로 나타내는 방법을 살펴봅니다."
 category: ml
 published: "2026-11-16"
-illustration: network
+thumbnail: images/thumbnails/machine-learning.webp
 example: true
 ---
 
