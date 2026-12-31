@@ -119,8 +119,7 @@ function startWriter(root, { categories, profile, repo, note }) {
     fields.body.value = note.body;
     saveDraft.hidden = true;
     publish.textContent = '저장';
-    publish.classList.remove('strong');
-    deleteButton.textContent = '삭제';
+    saveDraft.before(publish);
     deleteButton.setAttribute('aria-label', '글 삭제');
   } else {
     fields.category.value = settings.get('category') ?? '';

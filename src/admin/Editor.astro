@@ -4,15 +4,15 @@
       <div class="mast-inner">
         <div class="brand-group">
           <span class="brand">tech-notes</span>
-          <span class="crumb">관리</span>
-          <button type="button" class="header-sign-out" data-sign-out>로그아웃</button>
+          <span class="crumb mast-meta">관리</span>
+          <button type="button" class="header-sign-out mast-meta" data-sign-out>로그아웃</button>
         </div>
         <nav class="admin-nav" aria-label="관리 메뉴" data-admin-panel="profile" hidden>
           <span class="pill" data-admin-panel="profile" hidden aria-current="page">프로필 관리</span>
         </nav>
-        <div class="actions" data-admin-panel="article">
-          <button class="pill" type="button" data-action="save">초안 저장</button>
-          <button class="pill" type="button" data-action="source" aria-pressed="false">Markdown 보기</button>
+        <div class="actions article-actions" data-admin-panel="article">
+          <button class="post-action" type="button" data-action="publish">발행</button>
+          <button class="post-action" type="button" data-action="source" aria-pressed="false">Markdown 보기</button>
         </div>
         <div class="actions" data-admin-panel="profile" hidden><button class="pill strong" type="button" data-save-profile>프로필 저장</button></div>
       </div>
@@ -32,15 +32,15 @@
       <div class="post-editor">
         <label class="entry-category">
           <span class="sr-only">카테고리</span>
-          <select data-field="category" required><option value="">카테고리 선택</option></select>
+          <span class="category-control"><select data-field="category" required><option value="">카테고리 선택</option></select></span>
         </label>
         <div class="title-line">
           <label class="title"><span class="sr-only">글 제목</span>
             <input type="text" data-field="title" placeholder="제목을 입력하세요" maxlength="120">
           </label>
           <div class="post-actions" role="group" aria-label="글 관리">
-            <button class="pill strong" type="button" data-action="publish">발행</button>
-            <button class="pill" type="button" data-action="delete">초안 삭제</button>
+            <button class="post-action" type="button" data-action="save">저장</button>
+            <button class="post-action" type="button" data-action="delete" aria-label="초안 삭제">삭제</button>
           </div>
         </div>
         <p class="post-author" data-profile-output="name" data-saved-profile></p>

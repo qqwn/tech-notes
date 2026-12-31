@@ -6,6 +6,8 @@
       --wash: #f6f7f9;
       --blue: #2458ad;
       --tint: color-mix(in srgb, var(--blue) 9%, white);
+      --editor-gutter: clamp(15px, 4vw, 39px);
+      --action-height: 30px;
       color-scheme: light;
       display: flex;
       flex-direction: column;
@@ -25,13 +27,13 @@
     #tn-flow-editor .writer :is(button,input,select,textarea,summary,label):focus-visible,
     #tn-flow-editor .upload:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
     #tn-flow-editor .mast { border-bottom: 1px solid var(--line); }
-    #tn-flow-editor .mast-inner,
-    #tn-flow-editor .work { width: min(100%, 950px); margin-inline: auto; padding-inline: clamp(15px, 4vw, 39px); }
+    #tn-flow-editor :is(.mast-inner, .work, .entry-return, .foot) { width: min(100%, 950px); margin-inline: auto; padding-inline: var(--editor-gutter); }
     #tn-flow-editor .mast-inner { min-height: 61px; display: flex; align-items: center; justify-content: space-between; gap: 7px 18px; padding-block: 8px; }
     #tn-flow-editor .brand-group { display: flex; gap: 9px; align-items: baseline; white-space: nowrap; }
-    #tn-flow-editor .brand { font-size: 19px; font-weight: 740; letter-spacing: -.05em; }
-    #tn-flow-editor .crumb { padding-inline-start: 9px; border-inline-start: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-    #tn-flow-editor .header-sign-out { min-height: 35px; color: var(--muted); font-size: 12px; }
+    #tn-flow-editor .brand { font-size: 20px; font-weight: 750; letter-spacing: -.04em; line-height: 1.2; }
+    #tn-flow-editor .crumb { padding-inline-start: 9px; border-inline-start: 1px solid var(--line); }
+    #tn-flow-editor .mast-meta { color: var(--muted); font-size: 12px; line-height: 1.3; }
+    #tn-flow-editor .mast .header-sign-out { display: block; min-height: var(--action-height); }
     #tn-flow-editor .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
     #tn-flow-editor .pill { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 35px; padding: 4px 12px; border: 1px solid transparent; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 590; white-space: nowrap; }
     #tn-flow-editor .pill:hover, #tn-flow-editor .pill[aria-pressed="true"] { background: var(--tint); color: var(--blue); }
@@ -44,8 +46,8 @@
     #tn-flow-editor .field > span:first-child, #tn-flow-editor .field-label { display: block; color: var(--muted); font-size: 12px; font-weight: 620; }
     #tn-flow-editor .writer :where(input:not([type=file]),select,textarea) { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 7px 10px; }
     #tn-flow-editor .writer select { min-height: 36px; }
-    #tn-flow-editor .title { flex: 1 1 12rem; min-width: 0; }
-    #tn-flow-editor .title input { height: 49px; border: 0; border-radius: 0; padding: 0 0 4px; font-size: clamp(23px, 4vw, 32px); letter-spacing: -.045em; font-weight: 720; }
+    #tn-flow-editor .title { flex: 1; min-width: 0; }
+    #tn-flow-editor .title input { display: block; min-height: max(var(--action-height), 1.25em); border: 0; border-radius: 0; padding: 0; font-size: clamp(23px, 4vw, 32px); line-height: 1.25; letter-spacing: -.045em; font-weight: 720; }
     #tn-flow-editor .tools { display: flex; flex-wrap: wrap; gap: 2px; }
     #tn-flow-editor .tools button { min-width: 28px; height: 28px; background: transparent; border: 0; border-radius: 7px; padding: 1px 5px; white-space: nowrap; }
     #tn-flow-editor .tools button:hover { background: var(--tint); color: var(--blue); }
@@ -73,7 +75,7 @@
     #tn-flow-editor .upload { position: relative; width: fit-content; min-height: 35px; padding: 6px 8px; border-radius: 9px; background: var(--wash); font-size: 12px; cursor: pointer; }
     #tn-flow-editor .upload:hover { background: var(--tint); color: var(--blue); }
     #tn-flow-editor .upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-    #tn-flow-editor .foot { width: min(100%, 950px); min-height: 46px; margin-inline: auto; padding: 7px clamp(15px, 4vw, 39px) 14px; color: var(--muted); font-size: 12px; }
+    #tn-flow-editor .foot { min-height: 46px; padding-block: 7px 14px; color: var(--muted); font-size: 12px; }
     #tn-flow-editor [data-status]:empty::before { content: '\00a0'; }
     #tn-flow-editor [data-status][data-error] { color: #a52c23; }
     #tn-flow-editor .grid { display: grid; align-items: start; gap: 21px; }
@@ -104,16 +106,17 @@
       #tn-flow-editor .thumb-actions { margin-inline-start: 0; }
     }
     @media (pointer: coarse) {
+      #tn-flow-editor .writer { --action-height: 44px; }
+      #tn-flow-editor .post-action { min-width: 44px; }
       #tn-flow-editor .pill, #tn-flow-editor .tools button, #tn-flow-editor .upload { min-height: 44px; min-width: 44px; }
       #tn-flow-editor .writer :is(input,textarea,select) { font-size: max(16px, 1em); }
     }
     #tn-flow-editor .admin-nav { display: flex; gap: 3px; margin-inline-end: auto; }
     #tn-flow-editor .admin-nav .pill[aria-current="page"] { background: var(--tint); color: var(--blue); font-weight: 670; }
-    #tn-flow-editor .entry-return { width: min(100%, 950px); margin-inline: auto; padding: 10px clamp(15px, 4vw, 39px) 0; }
+    #tn-flow-editor .entry-return { padding-block-start: 8px; }
     #tn-flow-editor .entry-return .pill { padding-inline: 0 8px; color: var(--blue); }
     #tn-flow-editor .entry-return .pill:hover { background: transparent; text-decoration: underline; }
-    #tn-flow-editor .entry-category { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin: 0 0 12px; }
-    #tn-flow-editor .entry-category select { width: min(100%, 185px); }
+    #tn-flow-editor .entry-category { display: flex; align-items: center; min-height: 39px; margin-bottom: 6px; }
     #tn-flow-editor .admin-post { display: flex; flex-direction: column; flex: 1; }
     #tn-flow-editor .profile-work { padding-block: 26px 28px; }
     #tn-flow-editor .profile-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 12px; margin-bottom: 17px; }
@@ -199,14 +202,34 @@
     }
 
 #tn-flow-editor .post-editor { min-width: 0; }
-#tn-flow-editor .title-line,
-#tn-flow-editor .post-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-#tn-flow-editor .title-line { margin-block: 4px; }
-#tn-flow-editor .entry-category select { width: auto; max-width: 100%; border: 0; background: var(--wash); padding: 4px 8px; }
-#tn-flow-editor .post-actions .pill { min-height: 32px; padding-inline: 7px; }
-#tn-flow-editor [data-action="publish"]:not(.strong) { color: var(--blue); }
+#tn-flow-editor .title-line { display: flex; align-items: center; gap: 4px 8px; margin-block: 4px; }
+#tn-flow-editor .post-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 3px; }
+#tn-flow-editor .article-actions { justify-content: flex-end; margin-inline-start: auto; }
+#tn-flow-editor .post-action {
+  min-height: var(--action-height); padding: 0 5px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+#tn-flow-editor :is([data-action="publish"], [data-action="save"]) { color: var(--blue); }
+#tn-flow-editor .post-action:hover:not(:disabled),
+#tn-flow-editor .post-action[aria-pressed="true"] { background: var(--tint); }
+#tn-flow-editor .post-action:disabled { cursor: default; opacity: .55; }
 #tn-flow-editor [data-action="delete"],
 #tn-flow-editor [data-delete-dialog] [value="delete"] { color: #9a393d; }
+#tn-flow-editor [data-action="delete"]:hover:not(:disabled) { background: #fff1f1; }
+#tn-flow-editor .category-control { position: relative; display: inline-flex; max-width: 100%; color: var(--blue); }
+#tn-flow-editor .category-control select {
+  display: block; width: auto; max-width: 100%; min-height: 30px; appearance: none;
+  border: 0; border-radius: 999px; padding: 5px 25px 5px 11px;
+  color: inherit; background: var(--tint); font-size: 12px; font-weight: 650; line-height: 20px;
+}
+#tn-flow-editor .category-control::after {
+  content: ""; position: absolute; inset-inline-end: 11px; inset-block-start: 50%;
+  width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0;
+  transform: translateY(-68%) rotate(45deg); pointer-events: none;
+}
+@media (pointer: coarse) {
+  #tn-flow-editor .category-control select { min-height: 44px; font-size: 16px; }
+}
 #tn-flow-editor .post-author { color: var(--muted); margin-bottom: 14px; }
 #tn-flow-editor .tools { margin-bottom: 8px; }
 #tn-flow-editor .inline-format { position: relative; }
