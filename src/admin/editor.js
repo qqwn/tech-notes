@@ -64,7 +64,7 @@ export function startEditor() {
     text('[data-login-status]', 'GitHub 로그인 창에서 계정을 확인하세요.');
     try {
       await signIn(origin);
-      await open();
+      location.replace(publicPath());
     } catch (error) {
       text('[data-login-status]', error.message);
     } finally {
@@ -72,8 +72,10 @@ export function startEditor() {
     }
   });
 
-  if (session()) void open();
-  else if (!origin) {
+  if (session()) {
+    if (['write', 'edit', 'profile'].includes(mode)) void open();
+    else location.replace(publicPath());
+  } else if (!origin) {
     button.disabled = true;
     text('[data-login-status]', '배포 환경에 GitHub 로그인 주소가 설정되지 않았습니다.');
   }
