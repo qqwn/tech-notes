@@ -5,8 +5,24 @@
   "github": "https://github.com/qqwn",
   "linkedin": "",
   "activities": [
-    { "date": "2026-07", "title": "Do-iT! 동아리 운영", "summary": "부원 설문을 바탕으로 동아리 활동 운영을 준비했습니다." },
-    { "date": "2026-09", "title": "Do-iT! 밋업데이 기획", "summary": "부원들이 관심 분야와 진행 중인 프로젝트를 공유하는 자리를 기획했습니다." },
-    { "date": "2026-11", "title": "tech-notes 설계", "summary": "AI와 CS 학습을 기록할 개인 기술 블로그를 설계했습니다." }
-  ]
+    {
+      "date": "2026-07",
+      "title": "Do-iT! 동아리 운영",
+      "summary": "부원 설문을 바탕으로 동아리 활동 운영을 준비했습니다.",
+      "detail": ""
+    },
+    {
+      "date": "2026-09",
+      "title": "Do-iT! 밋업데이 기획",
+      "summary": "부원들이 관심 분야와 진행 중인 프로젝트를 공유하는 자리를 기획했습니다.",
+      "detail": ""
+    },
+    {
+      "date": "2026-11",
+      "title": "tech-notes 설계",
+      "summary": "AI와 CS 학습을 기록할 개인 기술 블로그를 설계했습니다.",
+      "detail": ""
+    }
+  ],
+  "role": ""
 }
