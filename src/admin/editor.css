@@ -31,6 +31,7 @@
     #tn-flow-editor .brand-group { display: flex; gap: 9px; align-items: baseline; white-space: nowrap; }
     #tn-flow-editor .brand { font-size: 19px; font-weight: 740; letter-spacing: -.05em; }
     #tn-flow-editor .crumb { padding-inline-start: 9px; border-inline-start: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    #tn-flow-editor .header-sign-out { min-height: 35px; color: var(--muted); font-size: 12px; }
     #tn-flow-editor .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
     #tn-flow-editor .pill { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 35px; padding: 4px 12px; border: 1px solid transparent; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 590; white-space: nowrap; }
     #tn-flow-editor .pill:hover, #tn-flow-editor .pill[aria-pressed="true"] { background: var(--tint); color: var(--blue); }

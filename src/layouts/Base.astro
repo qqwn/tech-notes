@@ -19,7 +19,6 @@ const {
   wide = false,
 } = Astro.props;
 const navigation = [
-  { id: 'categories', label: '카테고리' },
   { id: 'posts', label: '전체 글' },
   { id: 'profile', label: '프로필' },
 ];
@@ -43,12 +42,13 @@ const navigation = [
             <img src={sitePath('favicon.svg')} width="32" height="32" alt="" />
             <span>tech-notes</span>
           </a>
-          <span class="header-management" data-owner hidden>
-            <span>관리</span>
-            <button type="button" class="header-sign-out" data-sign-out>로그아웃</button>
-          </span>
+          <span class="header-management" data-owner hidden>관리</span>
         </div>
         <nav class="main-nav" aria-label="주 메뉴">
+          <span class="category-nav-group">
+            <button type="button" class="header-sign-out" data-owner data-sign-out hidden>로그아웃</button>
+            <a href={sitePath('categories/')} aria-current={section === 'categories' ? 'page' : undefined}>카테고리</a>
+          </span>
           {navigation.map(({ id, label }) => (
             <a href={sitePath(id + '/')} aria-current={section === id ? 'page' : undefined}>{label}</a>
           ))}
