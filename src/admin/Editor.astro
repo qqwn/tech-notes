@@ -36,7 +36,7 @@
         </label>
         <div class="title-line">
           <label class="title"><span class="sr-only">글 제목</span>
-            <input type="text" data-field="title" placeholder="제목을 입력하세요" maxlength="120">
+            <textarea data-field="title" rows="1" placeholder="제목을 입력하세요" maxlength="120"></textarea>
           </label>
           <div class="post-actions" role="group" aria-label="글 관리">
             <button class="post-action" type="button" data-action="save">저장</button>
@@ -44,6 +44,7 @@
           </div>
         </div>
         <p class="post-author" data-profile-output="name" data-saved-profile></p>
+        <p class="post-status" data-status role="status"></p>
         <div data-visual-editor>
           <div class="tools" role="group" aria-label="블록 서식">
             <button type="button" data-block-type="paragraph">본문</button>
@@ -63,8 +64,10 @@
               </span>
             </span>
           </div>
-          <div class="body-editor" data-blocks aria-label="글 본문"></div>
-          <div class="format-menu slash-menu" data-commands role="group" aria-label="블록 명령" hidden></div>
+          <div class="block-editor">
+            <div class="body-editor" data-blocks aria-label="글 본문"></div>
+            <div class="format-menu slash-menu" data-commands role="group" aria-label="블록 명령" hidden></div>
+          </div>
         </div>
         <label class="field markdown-source" data-markdown-source hidden>
           <span>Markdown 원문</span>
@@ -161,7 +164,7 @@
             <div class="preview-page" data-preview-page="sidebar" hidden>
               <div class="profile-card profile-side">
                 <div class="profile-identity"><span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span><strong class="profile-name" data-profile-output="name"></strong></div>
-                <div><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
+                <div class="public-links" data-public-links></div>
               </div>
               <div class="mini-feed side-feed"><h3>전체 글</h3></div>
             </div>
@@ -178,7 +181,6 @@
         </aside>
       </div>
     </section>
-  <div class="foot" data-status aria-live="polite"></div>
   </section>
 
   <template data-activity-template>

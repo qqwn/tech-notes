@@ -9,7 +9,7 @@ import { categoryPath, getNotes } from '../../lib/blog';
 const notes = await getNotes();
 ---
 <Base title="카테고리" section="categories">
-  <div class="page-actions"><h1 class="page-title">카테고리</h1><button type="button" class="manage-action category-mobile" data-owner data-category-mobile hidden>카테고리 관리</button><ManageLink /></div>
+  <div class="page-actions"><h1 class="page-title">카테고리</h1><button type="button" class="manage-action category-mobile" data-owner data-category-mobile aria-controls="blog-sidebar" aria-expanded="false" hidden>카테고리 관리</button><ManageLink /></div>
   {categories.map(({ id, name, icon }) => (
     <section class="category-preview" aria-label={name}>
       <div class="section-heading">

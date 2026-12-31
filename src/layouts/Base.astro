@@ -59,7 +59,7 @@ const navigation = [
 
     <div class:list={['container', 'stage', { 'stage--single': !sidebar, 'stage--wide': wide }]}>
       {sidebar && (
-        <aside class="sidebar">
+        <aside class="sidebar" id="blog-sidebar">
           {sidebarProfile && <Profile placement="sidebar" />}
           <nav class="category-nav" aria-labelledby="category-heading">
             <div class="category-toolbar"><p id="category-heading">카테고리</p>

@@ -2,15 +2,15 @@ import { markdown } from './presentation.js';
 
 const types = {
   paragraph: ['본문', 'text'],
-  h1: ['제목 1', 'heading1'],
-  h2: ['제목 2', 'heading2'],
-  h3: ['제목 3', 'heading3'],
-  bullet: ['글머리 목록', 'list', '목록', 'bullet'],
-  ordered: ['번호 목록', 'ordered', 'numbered'],
+  h1: ['제목 1', 'h1', 'heading1'],
+  h2: ['제목 2', 'h2', 'heading2'],
+  h3: ['제목 3', 'h3', 'heading3'],
+  bullet: ['글머리 목록', 'bullet', 'list', '목록'],
+  ordered: ['번호 목록', 'numbered', 'ordered'],
   quote: ['인용', 'quote'],
   divider: ['구분선', 'divider', 'hr'],
-  callout: ['강조 박스', '강조', 'callout'],
-  code: ['코드 블록', '코드', 'code'],
+  callout: ['강조 박스', 'callout', '강조', '콜아웃'],
+  code: ['코드 블록', 'code', '코드'],
   raw: ['Markdown 블록'],
 };
 const shortcuts = { '#': 'h1', '##': 'h2', '###': 'h3', '-': 'bullet', '1.': 'ordered', '>': 'quote' };
@@ -127,6 +127,7 @@ function writeBlock(block) {
 export function startBlocks(root, source) {
   const area = root.querySelector('[data-blocks]');
   const commands = root.querySelector('[data-commands]');
+  const blockEditor = commands.parentElement;
   const outline = root.querySelector('[data-outline]');
   const toggle = root.querySelector('[data-action="source"]');
   const raw = root.querySelector('[data-markdown-source]');
@@ -138,6 +139,7 @@ export function startBlocks(root, source) {
   let active;
   let selection;
   let commandIndex = 0;
+  let commandBlock;
 
   function focus(block) {
     block.focus();
@@ -205,8 +207,16 @@ export function startBlocks(root, source) {
 
   function closeCommands() {
     commands.hidden = true;
-    visual.append(commands);
+    commandBlock = undefined;
   }
+
+  function positionCommands() {
+    if (!commandBlock?.isConnected) return;
+    const top = commandBlock.getBoundingClientRect().bottom - blockEditor.getBoundingClientRect().top;
+    commands.style.setProperty('--menu-top', top + 'px');
+  }
+
+  new ResizeObserver(positionCommands).observe(area);
 
   function changeType(type, clear = false) {
     closeCommands();
@@ -239,14 +249,18 @@ export function startBlocks(root, source) {
     commands.replaceChildren(...matches.map(([type, names]) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = names[0];
+      const hint = document.createElement('kbd');
+      hint.textContent = '/' + names[1];
+      hint.setAttribute('aria-hidden', 'true');
+      button.append(names[0], hint);
       button.onmousedown = (event) => event.preventDefault();
       button.onclick = () => changeType(type, true);
       return button;
     }));
     commandIndex = 0;
     markCommand();
-    block.after(commands);
+    commandBlock = block;
+    positionCommands();
     commands.hidden = false;
   }
 
@@ -287,6 +301,7 @@ export function startBlocks(root, source) {
       else {
         commandIndex = (commandIndex + commands.children.length + (event.key === 'ArrowDown' ? 1 : -1)) % commands.children.length;
         markCommand();
+        commands.children[commandIndex].scrollIntoView({ block: 'nearest' });
       }
     } else if (event.key === ' ' && type === 'paragraph' && Object.hasOwn(shortcuts, block.textContent)
       && range.isCollapsed && range.focusOffset === block.textContent.length) {
@@ -364,7 +379,7 @@ export function startBlocks(root, source) {
   }
   document.addEventListener('pointerdown', (event) => {
     if (!event.target.closest('.inline-format')) showInline(false);
-    if (!area.contains(event.target)) closeCommands();
+    if (!blockEditor.contains(event.target)) closeCommands();
   });
   inlineMenu.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') { showInline(false); inlineToggle.focus(); }

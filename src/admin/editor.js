@@ -211,6 +211,29 @@ function startWriter(root, { categories, profile, repo, note }) {
 
   const bodyEditor = startBlocks(root, fields.body);
 
+  function resizeTitle() {
+    if (!fields.title.clientWidth) return;
+    fields.title.style.height = 'auto';
+    fields.title.style.height = fields.title.scrollHeight + 'px';
+  }
+
+  let titleWidth;
+  new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width;
+    if (width === titleWidth) return;
+    titleWidth = width;
+    resizeTitle();
+  }).observe(fields.title);
+
+  fields.title.addEventListener('input', () => {
+    if (fields.title.value.includes('\n')) {
+      const { selectionStart, selectionEnd } = fields.title;
+      fields.title.value = fields.title.value.replaceAll('\n', ' ');
+      fields.title.setSelectionRange(selectionStart, selectionEnd);
+    }
+    resizeTitle();
+  });
+
   function values() {
     const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value]));
     return { ...values, body: bodyEditor.value(), thumbnail: uploaded?.path || chosen || fallback };
@@ -380,6 +403,7 @@ function startWriter(root, { categories, profile, repo, note }) {
       } else {
         localStorage.removeItem(draftKey);
         fields.title.value = '';
+        resizeTitle();
         fields.summary.value = '';
         fields.category.value = settings.get('category') ?? '';
         bodyEditor.clear();

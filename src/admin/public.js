@@ -14,11 +14,9 @@ export function startPublicManagement() {
 
   const panel = document.createElement('div');
   panel.className = 'category-editor-panel';
-  const dialog = document.createElement('dialog');
-  dialog.className = 'category-dialog';
-  dialog.setAttribute('aria-label', '카테고리 관리');
-  document.body.append(dialog);
   const menuTemplate = sidebar.querySelector('[data-category-actions]');
+  const mobileToggle = document.querySelector('[data-category-mobile]');
+  const sidebarContainer = sidebar.closest('.sidebar');
   let trigger;
   let requestId = 0;
 
@@ -28,25 +26,19 @@ export function startPublicManagement() {
     trigger.setAttribute('aria-expanded', 'true');
   }
 
-  function close() {
+  function close(focus = trigger) {
     requestId++;
     panel.remove();
     trigger?.setAttribute('aria-expanded', 'false');
-    if (dialog.open) dialog.close();
-    else trigger?.focus();
+    trigger = undefined;
+    focus?.focus();
   }
 
-  function mount(control, mobile) {
+  function mount(control) {
     setTrigger(control);
     panel.className = 'category-editor-panel';
     panel.replaceChildren();
-    if (mobile) {
-      dialog.append(panel);
-      if (!dialog.open) dialog.showModal();
-    } else {
-      const row = control.closest('.category-row, .category-toolbar');
-      row.after(panel);
-    }
+    control.closest('.category-row, .category-toolbar').after(panel);
     panel.setAttribute('aria-live', 'polite');
     panel.textContent = '카테고리를 불러오는 중입니다.';
   }
@@ -63,9 +55,9 @@ export function startPublicManagement() {
     const id = control.dataset.categoryManage;
     const edit = menu.querySelector('[data-category-edit]');
     const remove = menu.querySelector('[data-category-delete]');
-    edit.addEventListener('click', () => open(control, id, false, 'edit'));
+    edit.addEventListener('click', () => open(control, id, 'edit'));
     remove.hidden = id === 'unassigned';
-    remove.addEventListener('click', () => open(control, id, false, 'delete'));
+    remove.addEventListener('click', () => open(control, id, 'delete'));
     panel.className = 'category-menu-host';
     panel.removeAttribute('aria-live');
     panel.replaceChildren(menu);
@@ -73,9 +65,9 @@ export function startPublicManagement() {
     edit.focus();
   }
 
-  async function open(control, id, mobile = false, action) {
+  async function open(control, id, action = 'edit') {
     const request = ++requestId;
-    mount(control, mobile);
+    mount(control);
     try {
       const api = await import('./repository.js');
       const repo = await api.openRepository();
@@ -92,20 +84,8 @@ export function startPublicManagement() {
         element.type = 'button';
         element.className = 'manage-action';
         element.textContent = label;
-        element.addEventListener('click', callback);
+        element.addEventListener('click', () => callback());
         return element;
-      }
-
-      if (mobile && !id) {
-        const label = document.createElement('label');
-        label.textContent = '편집할 카테고리 ';
-        const select = document.createElement('select');
-        select.add(new Option('새 카테고리', 'add'));
-        for (const item of stored) select.add(new Option(item.name, item.id));
-        label.append(select);
-        panel.append(label, button('열기', () => open(control, select.value, true)), button('닫기', close));
-        select.focus();
-        return;
       }
 
       const form = document.createElement('form');
@@ -234,22 +214,10 @@ export function startPublicManagement() {
 
       panel.append(form);
       if (action === 'delete') void confirmDelete();
-      else if (action === 'edit' || !category) edit();
-      else {
-        form.append(title, button('수정', edit));
-        if (category.id !== 'unassigned') form.append(button('삭제', confirmDelete));
-        form.append(button('닫기', close));
-        form.querySelector('button').focus();
-      }
+      else edit();
     } catch (error) {
       if (request !== requestId || !panel.isConnected) return;
       panel.textContent = error.message;
-      if (dialog.open) {
-        const closeButton = document.createElement('button');
-        closeButton.textContent = '닫기';
-        closeButton.addEventListener('click', close);
-        panel.append(closeButton);
-      }
     }
   }
 
@@ -260,19 +228,21 @@ export function startPublicManagement() {
       else void open(control, 'add');
     });
   }
-  for (const control of document.querySelectorAll('[data-category-mobile]')) {
-    control.addEventListener('click', () => open(control, '', true));
+  function toggleSidebar() {
+    const expanded = sidebarContainer.toggleAttribute('data-category-expanded');
+    mobileToggle.setAttribute('aria-expanded', String(expanded));
+    close(expanded ? sidebar.querySelector('.category-add') : mobileToggle);
   }
+
+  mobileToggle?.addEventListener('click', toggleSidebar);
   sidebar.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && panel.isConnected) {
+    if (event.key !== 'Escape') return;
+    if (panel.isConnected) {
       event.preventDefault();
       close();
+    } else if (sidebarContainer.hasAttribute('data-category-expanded') && mobileToggle?.getClientRects().length) {
+      event.preventDefault();
+      toggleSidebar();
     }
-  });
-  dialog.addEventListener('close', () => {
-    requestId++;
-    panel.remove();
-    trigger?.setAttribute('aria-expanded', 'false');
-    trigger?.focus();
   });
 }
