@@ -18,38 +18,72 @@ export function startPublicManagement() {
   dialog.className = 'category-dialog';
   dialog.setAttribute('aria-label', '카테고리 관리');
   document.body.append(dialog);
+  const menuTemplate = sidebar.querySelector('[data-category-actions]');
   let trigger;
+  let requestId = 0;
+
+  function setTrigger(control) {
+    trigger?.setAttribute('aria-expanded', 'false');
+    trigger = control;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
 
   function close() {
+    requestId++;
     panel.remove();
+    trigger?.setAttribute('aria-expanded', 'false');
     if (dialog.open) dialog.close();
-    trigger?.focus();
+    else trigger?.focus();
   }
 
   function mount(control, mobile) {
-    trigger = control;
+    setTrigger(control);
+    panel.className = 'category-editor-panel';
     panel.replaceChildren();
     if (mobile) {
       dialog.append(panel);
       if (!dialog.open) dialog.showModal();
     } else {
-      control.closest('li, .category-toolbar').append(panel);
+      const row = control.closest('.category-row, .category-toolbar');
+      row.after(panel);
     }
     panel.setAttribute('aria-live', 'polite');
     panel.textContent = '카테고리를 불러오는 중입니다.';
   }
 
-  async function open(control, id, mobile = false) {
-    if (panel.isConnected && trigger === control && !mobile) {
+  function showMenu(control) {
+    if (panel.isConnected && trigger === control) {
       close();
       return;
     }
+    requestId++;
+    setTrigger(control);
+    const menu = menuTemplate.content.firstElementChild.cloneNode(true);
+    menu.setAttribute('aria-label', control.getAttribute('aria-label'));
+    const id = control.dataset.categoryManage;
+    const edit = menu.querySelector('[data-category-edit]');
+    const remove = menu.querySelector('[data-category-delete]');
+    edit.addEventListener('click', () => open(control, id, false, 'edit'));
+    remove.hidden = id === 'unassigned';
+    remove.addEventListener('click', () => open(control, id, false, 'delete'));
+    panel.className = 'category-menu-host';
+    panel.removeAttribute('aria-live');
+    panel.replaceChildren(menu);
+    control.closest('.category-row').after(panel);
+    edit.focus();
+  }
+
+  async function open(control, id, mobile = false, action) {
+    const request = ++requestId;
     mount(control, mobile);
     try {
       const api = await import('./repository.js');
       const repo = await api.openRepository();
       const stored = JSON.parse(await repo.read(api.categoriesFile));
-      if (trigger !== control || !panel.isConnected) return;
+      if (request !== requestId || !panel.isConnected) return;
+      if (id && id !== 'add' && !stored.some((item) => item.id === id)) {
+        throw new Error('이 카테고리를 찾을 수 없습니다. 페이지를 새로고침해 주세요.');
+      }
       const category = stored.find((item) => item.id === id);
       panel.replaceChildren();
 
@@ -199,7 +233,8 @@ export function startPublicManagement() {
       }
 
       panel.append(form);
-      if (!category) edit();
+      if (action === 'delete') void confirmDelete();
+      else if (action === 'edit' || !category) edit();
       else {
         form.append(title, button('수정', edit));
         if (category.id !== 'unassigned') form.append(button('삭제', confirmDelete));
@@ -207,6 +242,7 @@ export function startPublicManagement() {
         form.querySelector('button').focus();
       }
     } catch (error) {
+      if (request !== requestId || !panel.isConnected) return;
       panel.textContent = error.message;
       if (dialog.open) {
         const closeButton = document.createElement('button');
@@ -218,13 +254,25 @@ export function startPublicManagement() {
   }
 
   for (const control of sidebar.querySelectorAll('[data-category-manage]')) {
-    control.addEventListener('click', () => open(control, control.dataset.categoryManage));
+    control.addEventListener('click', () => {
+      if (control.dataset.categoryManage !== 'add') showMenu(control);
+      else if (panel.isConnected && trigger === control) close();
+      else void open(control, 'add');
+    });
   }
   for (const control of document.querySelectorAll('[data-category-mobile]')) {
     control.addEventListener('click', () => open(control, '', true));
   }
+  sidebar.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && panel.isConnected) {
+      event.preventDefault();
+      close();
+    }
+  });
   dialog.addEventListener('close', () => {
+    requestId++;
     panel.remove();
+    trigger?.setAttribute('aria-expanded', 'false');
     trigger?.focus();
   });
 }
