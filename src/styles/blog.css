@@ -196,7 +196,6 @@ img { display: block; max-width: 100%; }
 .category-tool .icon { flex-basis: .9375rem; width: .9375rem; height: .9375rem; }
 .category-tool[data-danger] { color: #9c3537; }
 .category-add, .category-options { flex: 0 0 auto; width: 2rem; padding: 0; }
-.category-add { border-color: #a7bcdf; }
 .category-options { color: var(--muted); }
 .category-menu {
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 .125rem;
