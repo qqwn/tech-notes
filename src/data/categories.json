@@ -1,7 +1,5 @@
-{
-  "categories": [
-    { "id": "os", "name": "운영체제", "icon": "layers" },
-    { "id": "ml", "name": "머신러닝", "icon": "network" },
-    { "id": "dev", "name": "개발 기록", "icon": "terminal" }
-  ]
-}
+[
+  { "id": "os", "name": "운영체제", "icon": "layers" },
+  { "id": "ml", "name": "머신러닝", "icon": "network" },
+  { "id": "dev", "name": "개발 기록", "icon": "terminal" }
+]

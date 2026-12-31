@@ -16,7 +16,6 @@ const initial = profile.name.slice(0, 1);
     <Heading class="profile-name">
       {placement === 'detail' ? profile.name : <a href={sitePath('profile/')}>{profile.name}</a>}
     </Heading>
-    {profile.role && <p class="profile-role">{profile.role}</p>}
     {placement !== 'sidebar' && <p class="profile-bio">{profile.bio}</p>}
     <div class="profile-links">
       <a href={profile.github}><Icon name="github" /> GitHub</a>

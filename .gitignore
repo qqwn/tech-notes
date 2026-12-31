@@ -2,8 +2,3 @@ node_modules/
 .astro/
 dist/
 .DS_Store
-.env
-.env.*
-.dev.vars
-.dev.vars.*
-.wrangler/

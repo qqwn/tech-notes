@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import PostList from '../../components/PostList.astro';
-import { categories } from '../../data/categories.json';
+import categories from '../../data/categories.json';
 import { categoryPath, getNotes } from '../../lib/blog';
 
 const notes = await getNotes();
