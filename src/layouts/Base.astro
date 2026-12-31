@@ -38,10 +38,13 @@ const navigation = [
     <a class="skip-link" href="#main">본문으로 건너뛰기</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="wordmark" href={sitePath()} aria-label="tech-notes 홈">
-          <img src={sitePath('favicon.svg')} width="32" height="32" alt="" />
-          <span>tech-notes</span>
-        </a>
+        <div class="header-brand">
+          <a class="wordmark" href={sitePath()} aria-label="tech-notes 홈">
+            <img src={sitePath('favicon.svg')} width="32" height="32" alt="" />
+            <span>tech-notes</span>
+          </a>
+          <span class="header-management" data-owner hidden>관리</span>
+        </div>
         <nav class="main-nav" aria-label="주 메뉴">
           {navigation.map(({ id, label }) => (
             <a href={sitePath(id + '/')} aria-current={section === id ? 'page' : undefined}>{label}</a>
@@ -72,12 +75,10 @@ const navigation = [
       <main id="main" tabindex="-1"><slot /></main>
     </div>
 
-    {!noindex && (
-      <script>
-        import { startPublicManagement } from '../admin/public.js';
-        startPublicManagement();
-      </script>
-    )}
+    <script>
+      import { startPublicManagement } from '../admin/public.js';
+      startPublicManagement();
+    </script>
     <footer class="site-footer">
       <div class="container footer-inner">
         <span>tech-notes · 박준혁</span>
