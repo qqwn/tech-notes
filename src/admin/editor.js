@@ -1,6 +1,7 @@
 import {
-  categoriesFile, noteFile, openRepository, profileFile, readNote, session, signIn, signOut, writeNote,
+  categoriesFile, noteFile, openRepository, profileFile, readNote, signIn, writeNote,
 } from './repository.js';
+import { session, signOut } from './session.js';
 import { defaultThumbnail, imagePath, imageUrl, inputImage, markdown, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
 import { startProfileEditor } from './profile.js';
 

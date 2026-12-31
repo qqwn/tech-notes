@@ -1,8 +1,13 @@
 import { categoryIcons, categorySvg } from '../lib/category-icons.js';
+import { session, signOut } from './session.js';
 
 export function startPublicManagement() {
-  if (!sessionStorage.getItem('tech-notes.admin')) return;
+  if (!session()) return;
   for (const control of document.querySelectorAll('[data-owner]')) control.hidden = false;
+  document.querySelector('.site-header [data-sign-out]')?.addEventListener('click', () => {
+    signOut();
+    location.reload();
+  });
 
   const sidebar = document.querySelector('.category-nav');
   if (!sidebar) return;

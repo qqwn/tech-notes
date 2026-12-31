@@ -43,7 +43,10 @@ const navigation = [
             <img src={sitePath('favicon.svg')} width="32" height="32" alt="" />
             <span>tech-notes</span>
           </a>
-          <span class="header-management" data-owner hidden>관리</span>
+          <span class="header-management" data-owner hidden>
+            <span>관리</span>
+            <button type="button" class="header-sign-out" data-sign-out>로그아웃</button>
+          </span>
         </div>
         <nav class="main-nav" aria-label="주 메뉴">
           {navigation.map(({ id, label }) => (

@@ -1,19 +1,11 @@
 import { parse, stringify } from 'yaml';
+import { session, setSession, signOut } from './session.js';
 
 const repo = 'qqwn/tech-notes';
 const api = 'https://api.github.com';
-const sessionKey = 'tech-notes.admin';
 const notesDirectory = 'src/content/notes/';
 export const categoriesFile = 'src/data/categories.json';
 export const profileFile = 'src/data/profile.json';
-
-export function session() {
-  try { return sessionStorage.getItem(sessionKey) || ''; } catch { return ''; }
-}
-
-export function signOut() {
-  sessionStorage.removeItem(sessionKey);
-}
 
 export async function signIn(origin) {
   const url = new URL('/auth', origin);
@@ -57,7 +49,7 @@ export async function signIn(origin) {
 
   const user = await request('/user', {}, token);
   if (user.id !== 99554755 || user.login.toLowerCase() !== 'qqwn') throw new Error('qqwn 계정으로 로그인하세요.');
-  sessionStorage.setItem(sessionKey, token);
+  setSession(token);
 }
 
 async function request(path, options = {}, token = session()) {
