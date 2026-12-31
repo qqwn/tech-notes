@@ -1,10 +1,11 @@
 ---
+import CategoryRow from '../components/CategoryRow.astro';
 import ManageLink from '../components/ManageLink.astro';
 import Icon from '../components/Icon.astro';
 import Profile from '../components/Profile.astro';
 import categories from '../data/categories.json';
 import profile from '../data/profile.json';
-import { categoryPath, sitePath } from '../lib/blog';
+import { sitePath } from '../lib/blog';
 import '../styles/blog.css';
 
 const {
@@ -61,22 +62,14 @@ const navigation = [
       {sidebar && (
         <aside class="sidebar" id="blog-sidebar">
           {sidebarProfile && <Profile placement="sidebar" />}
-          <nav class="category-nav" aria-labelledby="category-heading">
+          <nav class="category-nav" aria-labelledby="category-heading" data-category-base={sitePath('categories/')}>
             <div class="category-toolbar"><p id="category-heading">카테고리</p>
               <button type="button" class="category-tool category-add" data-owner data-category-manage="add" aria-label="카테고리 추가" aria-expanded="false" hidden><Icon name="plus" /></button>
             </div>
             <ul>
-              {categories.map(({ id, name, icon }) => (
-                <li>
-                  <div class="category-row">
-                    <a href={categoryPath(id)} aria-current={currentCategory === id ? 'true' : undefined}>
-                      <Icon name={icon} /><span>{name}</span>
-                    </a>
-                    <button type="button" class="category-tool category-options" data-owner data-category-manage={id} aria-label={name + ' 메뉴'} aria-expanded="false" hidden><Icon name="ellipsis" /></button>
-                  </div>
-                </li>
-              ))}
+              {categories.map(({ id, name, icon }) => <CategoryRow {id} {name} {icon} active={currentCategory === id} />)}
             </ul>
+            <template data-category-row-template><CategoryRow /></template>
             <template data-category-actions>
               <div class="category-menu" role="group">
                 <button type="button" class="category-tool" data-category-edit><Icon name="pencil" />수정</button>

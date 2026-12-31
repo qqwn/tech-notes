@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+import { categoryPath } from '../lib/blog';
+
+const { id = '', name = '', icon = 'folder', active = false } = Astro.props;
+---
+<li data-category-row={id}>
+  <div class="category-row">
+    <a href={categoryPath(id)} aria-current={active ? 'true' : undefined}>
+      <Icon name={icon} /><span data-category-name>{name}</span>
+    </a>
+    <button type="button" class="category-tool category-options" data-owner data-category-manage={id} aria-label={name + ' 메뉴'} aria-expanded="false" hidden><Icon name="ellipsis" /></button>
+  </div>
+</li>

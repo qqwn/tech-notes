@@ -15,6 +15,8 @@ export function startPublicManagement() {
   const panel = document.createElement('div');
   panel.className = 'category-editor-panel';
   const menuTemplate = sidebar.querySelector('[data-category-actions]');
+  const rowTemplate = sidebar.querySelector('[data-category-row-template]');
+  const list = sidebar.querySelector('ul');
   const mobileToggle = document.querySelector('[data-category-mobile]');
   const sidebarContainer = sidebar.closest('.sidebar');
   let trigger;
@@ -63,6 +65,28 @@ export function startPublicManagement() {
     panel.replaceChildren(menu);
     control.closest('.category-row').after(panel);
     edit.focus();
+  }
+
+  function renderCategories(categories) {
+    const current = new Map([...list.children].map((row) => [row.dataset.categoryRow, row]));
+    const rows = categories.map(({ id, name, icon }) => {
+      const row = current.get(id) || rowTemplate.content.firstElementChild.cloneNode(true);
+      row.dataset.categoryRow = id;
+      const link = row.querySelector('a');
+      link.href = sidebar.dataset.categoryBase + encodeURIComponent(id) + '/';
+      link.querySelector('[data-category-name]').textContent = name;
+      const iconHost = document.createElement('span');
+      iconHost.className = 'icon';
+      iconHost.setAttribute('aria-hidden', 'true');
+      iconHost.innerHTML = categorySvg(icon) || categorySvg('folder');
+      link.querySelector('.icon').replaceWith(iconHost);
+      const options = row.querySelector('[data-category-manage]');
+      options.dataset.categoryManage = id;
+      options.setAttribute('aria-label', name + ' 메뉴');
+      options.hidden = false;
+      return row;
+    });
+    list.replaceChildren(...rows);
   }
 
   async function open(control, id, action = 'edit') {
@@ -130,15 +154,14 @@ export function startPublicManagement() {
       }
 
       async function save(message, categories, changes = []) {
-        const commit = await repo.commit(message, [
+        await repo.commit(message, [
           ...changes, { path: api.categoriesFile, text: JSON.stringify(categories, null, 2) + '\n' },
         ]);
-        form.replaceChildren(status, button('닫기', close));
-        status.textContent = '저장했습니다. GitHub Pages에 반영되는 중입니다. ';
-        const link = document.createElement('a');
-        link.href = commit.url;
-        link.textContent = '커밋 보기';
-        status.append(link);
+        const currentTrigger = trigger;
+        renderCategories(categories);
+        if (request === requestId) {
+          close(currentTrigger?.isConnected ? currentTrigger : sidebar.querySelector('.category-add'));
+        }
       }
 
       form.addEventListener('submit', async (event) => {
@@ -221,13 +244,13 @@ export function startPublicManagement() {
     }
   }
 
-  for (const control of sidebar.querySelectorAll('[data-category-manage]')) {
-    control.addEventListener('click', () => {
-      if (control.dataset.categoryManage !== 'add') showMenu(control);
-      else if (panel.isConnected && trigger === control) close();
-      else void open(control, 'add');
-    });
-  }
+  sidebar.addEventListener('click', (event) => {
+    const control = event.target.closest('[data-category-manage]');
+    if (!control) return;
+    if (control.dataset.categoryManage !== 'add') showMenu(control);
+    else if (panel.isConnected && trigger === control) close();
+    else void open(control, 'add');
+  });
   function toggleSidebar() {
     const expanded = sidebarContainer.toggleAttribute('data-category-expanded');
     mobileToggle.setAttribute('aria-expanded', String(expanded));
