@@ -42,11 +42,11 @@ a.post-card:is(:hover, :focus-visible) .post-title { color: var(--blue); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   a.post-card {
-    transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+    transition: transform 150ms ease-in, box-shadow 180ms ease-out, border-color 180ms ease-out;
   }
 
-  .post-list--cards > li:hover > a.post-card {
-    transform: translateY(-4px);
+  .post-list--cards > li:hover > a.post-card, a.post-card:focus-visible {
+    transform: translateY(-8px);
     box-shadow: 0 8px 20px rgb(31 52 84 / 10%);
   }
 }
