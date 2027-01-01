@@ -145,13 +145,11 @@ export function startProfileEditor(root, profile, repo) {
       const copy = document.createElement('div');
       const title = document.createElement('strong');
       title.textContent = item.title;
-      const description = document.createElement('p');
-      description.textContent = item.summary;
-      copy.append(title, description);
-      if (item.detail) {
-        const detail = document.createElement('p');
-        detail.textContent = item.detail;
-        copy.append(detail);
+      copy.append(title);
+      if (item.summary && item.summary !== item.title) {
+        const summary = document.createElement('p');
+        summary.textContent = item.summary;
+        copy.append(summary);
       }
       entry.append(date, copy);
       timeline.append(entry);

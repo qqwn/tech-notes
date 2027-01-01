@@ -20,10 +20,10 @@ const years = Object.keys(byYear).sort();
       {years.map((year) => (
         <section id={'year-' + year} data-activity-year={year} aria-label={year + '년 활동'} hidden={year !== years.at(-1)}>
           <ol class="timeline">
-            {byYear[year]?.toSorted((left, right) => left.date.localeCompare(right.date)).map(({ date, title, summary, ...activity }) => (
+            {byYear[year]?.toSorted((left, right) => left.date.localeCompare(right.date)).map(({ date, title, summary }) => (
               <li>
                 <time datetime={date}>{Number(date.slice(5))}월</time>
-                <div><h3>{title}</h3><p>{summary}</p>{'detail' in activity && activity.detail && <p>{activity.detail}</p>}</div>
+                <div><h3>{title}</h3>{summary.trim() && summary.trim() !== title.trim() && <p>{summary}</p>}</div>
               </li>
             ))}
           </ol>
