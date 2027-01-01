@@ -35,3 +35,7 @@
 @media (pointer: coarse) {
   .wide-picker .wide-picker-trigger, .wide-picker-list > button { min-height: 2.75rem; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .wide-picker-list, .note-body-editor .block-format { animation: picker-open .16s ease-out; }
+}
+@keyframes picker-open { from { opacity: 0; transform: translateY(-.375rem); } }
