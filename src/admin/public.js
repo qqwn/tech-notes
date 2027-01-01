@@ -36,13 +36,12 @@ export function startPublicManagement() {
     focus?.focus();
   }
 
-  function mount(control) {
+  function mount(control, status) {
     setTrigger(control);
     panel.className = 'category-editor-panel';
-    panel.replaceChildren();
+    panel.replaceChildren(status);
     control.closest('.category-row, .category-toolbar').after(panel);
-    panel.setAttribute('aria-live', 'polite');
-    panel.textContent = '카테고리를 불러오는 중입니다.';
+    status.textContent = '카테고리를 불러오는 중입니다.';
   }
 
   function showMenu(control) {
@@ -61,7 +60,6 @@ export function startPublicManagement() {
     remove.hidden = id === 'unassigned';
     remove.addEventListener('click', () => open(control, id, 'delete'));
     panel.className = 'category-menu-host';
-    panel.removeAttribute('aria-live');
     panel.replaceChildren(menu);
     control.closest('.category-row').after(panel);
     edit.focus();
@@ -91,7 +89,9 @@ export function startPublicManagement() {
 
   async function open(control, id, action = 'edit') {
     const request = ++requestId;
-    mount(control);
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    mount(control, status);
     try {
       const api = await import('./repository.js');
       const repo = await api.openRepository();
@@ -102,6 +102,7 @@ export function startPublicManagement() {
       }
       const category = stored.find((item) => item.id === id);
       panel.replaceChildren();
+      status.textContent = '';
 
       function button(label, callback) {
         const element = document.createElement('button');
@@ -145,9 +146,6 @@ export function startPublicManagement() {
         option.append(input, glyph);
         icons.append(option);
       }
-
-      const status = document.createElement('p');
-      status.setAttribute('role', 'status');
 
       function busy(value) {
         for (const input of form.elements) input.disabled = value;
@@ -240,7 +238,8 @@ export function startPublicManagement() {
       else edit();
     } catch (error) {
       if (request !== requestId || !panel.isConnected) return;
-      panel.textContent = error.message;
+      panel.replaceChildren(status);
+      status.textContent = error.message;
     }
   }
 

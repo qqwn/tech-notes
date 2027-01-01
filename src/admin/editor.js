@@ -287,9 +287,11 @@ function startWriter(root, { categories, repo, note }) {
     listPreview.replaceChildren();
     const title = document.createElement('h2');
     title.textContent = view === 'all' ? '전체 글' : category?.name || '카테고리 목록';
-    listPreview.append(title);
+    const previewStatus = document.createElement('p');
+    previewStatus.setAttribute('role', 'status');
+    listPreview.append(title, previewStatus);
     if (view === 'category' && !category) {
-      listPreview.append('편집 화면에서 카테고리를 선택하세요.');
+      previewStatus.textContent = '편집 화면에서 카테고리를 선택하세요.';
       return;
     }
     const list = document.createElement('ul');
@@ -310,7 +312,9 @@ function startWriter(root, { categories, repo, note }) {
       const start = Math.floor(index / 8) * 8;
       list.append(...entries.slice(start, start + 8).map(listRow));
     } catch (error) {
-      if (list.isConnected) list.replaceWith(document.createTextNode(error.message));
+      if (!list.isConnected) return;
+      list.remove();
+      previewStatus.textContent = error.message;
     }
   }
 
