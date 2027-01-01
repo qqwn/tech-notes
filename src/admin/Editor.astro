@@ -38,6 +38,10 @@
             <button class="post-action" type="button" data-action="delete" aria-label="초안 삭제">삭제</button>
           </div>
         </div>
+        <label class="post-subtitle">
+          <span class="sr-only">부제목</span>
+          <textarea rows="2" data-field="summary" maxlength="160" placeholder="부제목을 입력하세요"></textarea>
+        </label>
         <p class="post-author" data-profile-output="name" data-saved-profile></p>
         <p class="post-status" data-status role="status"></p>
         <div data-visual-editor>
@@ -81,10 +85,6 @@
         <details class="meta-fold">
           <summary>글 설정</summary>
           <div class="settings">
-            <label class="field">
-              <span>목록 설명</span>
-              <textarea rows="2" data-field="summary" maxlength="160" placeholder="목록에 표시할 한두 문장"></textarea>
-            </label>
             <section class="field" aria-label="썸네일 선택">
               <div class="thumb-tools">
                 <span class="thumb-preview"><span data-no-thumbnail aria-hidden="true"><i data-lucide="image"></i></span><img data-thumbnail alt="선택한 썸네일" hidden></span>

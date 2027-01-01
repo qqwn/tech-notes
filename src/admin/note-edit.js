@@ -93,10 +93,12 @@ export async function editNote(article, trigger) {
   const id = article.dataset.noteId;
   const repo = await openRepository();
   const note = readNote(await repo.read(noteFile(id)));
-  if (note.body.trim() !== article.dataset.publishedBody.trim()) {
+  const title = article.querySelector('.article-title');
+  const summary = article.querySelector('.article-summary');
+  if (note.body.trim() !== article.dataset.publishedBody.trim() ||
+      title.textContent !== note.data.title || summary.textContent !== note.data.summary) {
     throw new Error('공개 글과 저장소의 본문이 다릅니다. 새 배포가 끝난 뒤 새로고침해 주세요.');
   }
-  const title = article.querySelector('.article-title');
   const prose = article.querySelector('.prose');
   const actions = article.querySelector('[data-note-edit-actions]');
   const status = article.querySelector('[data-note-status]');
@@ -104,10 +106,12 @@ export async function editNote(article, trigger) {
   const cancel = actions.querySelector('[data-note-cancel]');
   const settings = actions.querySelector('[data-note-settings]');
   const originalTitle = title.textContent;
+  const originalSummary = summary.textContent;
   const body = bindBody(prose, note.body);
   settings.href = trigger.href;
   title.textContent = note.data.title;
   editable(title, '글 제목');
+  editable(summary, '부제목');
   trigger.hidden = true;
   actions.hidden = false;
   status.textContent = '';
@@ -120,10 +124,13 @@ export async function editNote(article, trigger) {
 
   function finish(restore) {
     body.finish(restore);
-    title.removeAttribute('contenteditable');
-    title.removeAttribute('role');
-    title.removeAttribute('aria-label');
-    if (restore) title.textContent = originalTitle;
+    for (const field of [title, summary]) {
+      for (const attribute of ['contenteditable', 'role', 'aria-label']) field.removeAttribute(attribute);
+    }
+    if (restore) {
+      title.textContent = originalTitle;
+      summary.textContent = originalSummary;
+    }
     article.removeEventListener('click', preventLink);
     article.classList.remove('article-is-editing');
     actions.hidden = true;
@@ -133,9 +140,10 @@ export async function editNote(article, trigger) {
   cancel.onclick = () => { finish(true); status.hidden = true; };
   save.onclick = async () => {
     const nextTitle = title.innerText.replace(/\s*\n\s*/g, ' ').trim();
+    const nextSummary = summary.innerText.replace(/\s*\n\s*/g, ' ').trim() || nextTitle;
     const nextBody = body.read();
     if (!nextTitle || !nextBody.trim()) { status.textContent = '제목과 본문을 입력하세요.'; return; }
-    if (nextTitle === note.data.title && nextBody === note.body) {
+    if (nextTitle === note.data.title && nextSummary === note.data.summary && nextBody === note.body) {
       finish(false);
       status.hidden = true;
       return;
@@ -144,9 +152,10 @@ export async function editNote(article, trigger) {
     status.textContent = 'GitHub에 저장하는 중입니다.';
     try {
       const updated = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-      const text = writeNote({ data: { ...note.data, title: nextTitle, updated }, body: nextBody });
+      const text = writeNote({ data: { ...note.data, title: nextTitle, summary: nextSummary, updated }, body: nextBody });
       const commit = await repo.commit('docs(content): 글 수정', [{ path: noteFile(id), text }]);
       title.textContent = nextTitle;
+      summary.textContent = nextSummary;
       finish(false);
       showCommit(status, commit, publicPath('notes/' + id.split('/').map(encodeURIComponent).join('/') + '/'));
     } catch (error) {
