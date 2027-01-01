@@ -4,6 +4,7 @@ import { gfm } from 'turndown-plugin-gfm';
 import { noteColorClasses, palettes } from './note-colors.js';
 import { createWidePicker } from './wide-picker.js';
 import { breakLine, shiftLines } from './code-indent.js';
+import { caretAtEdge, placeCaret } from './block-caret.js';
 
 const types = {
   paragraph: ['본문', 'text'],
@@ -172,6 +173,7 @@ export function startBlocks(root, initialBody, {
   let menuBlock;
   let commandIndex = 0;
   let commandBlock;
+  let caretColumn;
 
   function focus(block) {
     block.focus();
@@ -469,6 +471,8 @@ export function startBlocks(root, initialBody, {
     if (!block) return;
     const type = block.dataset.block;
     const range = window.getSelection();
+    const vertical = ['ArrowUp', 'ArrowDown'].includes(event.key) && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey;
+    if (!vertical) caretColumn = undefined;
     if (type === 'code' && event.shiftKey && event.key === 'Enter') {
       event.preventDefault();
       addAfter(block);
@@ -485,6 +489,15 @@ export function startBlocks(root, initialBody, {
         markCommand();
         commands.children[commandIndex].scrollIntoView({ block: 'nearest' });
       }
+    } else if (vertical) {
+      const down = event.key === 'ArrowDown';
+      const column = caretAtEdge(block, down);
+      if (column === null) return;
+      const next = blockIn(row(block)[down ? 'nextElementSibling' : 'previousElementSibling']);
+      if (!next) return;
+      event.preventDefault();
+      caretColumn ??= column;
+      placeCaret(next, caretColumn, down);
     } else if (event.key === ' ' && type === 'paragraph' && Object.hasOwn(shortcuts, block.textContent)
       && range.isCollapsed && range.focusOffset === block.textContent.length) {
       event.preventDefault();
@@ -584,6 +597,7 @@ export function startBlocks(root, initialBody, {
   }
 
   area.addEventListener('mousedown', (event) => {
+    caretColumn = undefined;
     if (event.target.closest('.block-handle')) event.preventDefault();
   });
   area.addEventListener('click', (event) => {
