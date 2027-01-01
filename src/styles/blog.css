@@ -133,11 +133,12 @@ img { display: block; max-width: 100%; }
 .toc .toc-nested { margin-left: .8rem; }
 .prose { min-width: 0; max-width: 65ch; line-height: 1.85; }
 .prose :is(h2, h3) { margin-block: 1.5rem .55rem; letter-spacing: -.025em; line-height: 1.35; scroll-margin-top: 1rem; }
-.prose > :first-child { margin-top: 0; }
+.prose > :first-child, [data-note-content] > :first-child { margin-top: 0; }
 .prose p + p { margin-top: .85rem; }
 .prose a { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; }
 .prose :not(pre) > code { padding: .12em .3em; border-radius: .2em; background: var(--wash); font-size: .9em; }
 .prose pre { padding: 1rem; margin: .8rem 0; overflow-x: auto; border-radius: .55rem; font-size: .875rem; }
+[data-note-content] pre:not(.astro-code) { color: #e6edf3; background: #22272e; }
 .code-block { position: relative; }
 .code-block button { position: absolute; top: .5rem; right: .5rem; padding: .3rem .6rem; border: 1px solid var(--rule); border-radius: .35rem; background: #fff; color: var(--blue); cursor: pointer; font-size: .8125rem; }
 .code-block pre { padding-top: 2.75rem; }
@@ -216,7 +217,6 @@ img { display: block; max-width: 100%; }
 .year-nav button[aria-pressed="true"] { background: var(--selected); border-color: #a7bcdf; }
 .profile-role { color: var(--muted); margin-top: .25rem; }
 .admin-login [role="status"] { margin-top: .6rem; }
-body:has(#tn-flow-editor:not([hidden])) .stage { padding-top: 1rem; }
 @media (max-width: 618px) {
   .header-inner { flex-wrap: wrap; }
   .category-mobile { display: inline-flex; }
@@ -246,5 +246,9 @@ body:has(#tn-flow-editor:not([hidden])) .stage { padding-top: 1rem; }
 .article-edit-actions .manage-action { margin-block: .25rem .5rem; }
 .article-edit-status { color: var(--blue); font-size: .875rem; }
 .article-edit-status:empty { display: none; }
-.article-is-editing [contenteditable]:focus { outline: none; }
-.article-source { width: 100%; max-width: 65ch; font: inherit; }
+.article-is-editing :is(.article-title, .article-summary)[contenteditable]:focus { outline-offset: 1px; }
+.article-grid [data-outline] button {
+  display: block; width: 100%; padding: .25rem 0; text-align: start;
+  color: var(--blue); font-size: .875rem; background: transparent; border: 0; cursor: pointer;
+}
+.article-grid [data-outline] button:hover { text-decoration: underline; }

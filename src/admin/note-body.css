@@ -1,0 +1,57 @@
+.note-body-editor .tools { display: flex; flex-wrap: wrap; gap: 2px; }
+.note-body-editor .tools button { min-width: 28px; height: 28px; background: transparent; border: 0; border-radius: 7px; padding: 1px 5px; white-space: nowrap; }
+.note-body-editor .tools button:hover { background: var(--selected); color: var(--blue); }
+.note-body-editor .tools { margin-bottom: 8px; }
+.note-body-editor .inline-format { position: relative; }
+.note-body-editor .format-menu {
+  display: grid; z-index: 2; padding: 4px; border: 1px solid var(--rule);
+  border-radius: 8px; background: #fff; box-shadow: 0 4px 16px #19191914;
+}
+.note-body-editor .inline-format .format-menu { position: absolute; inset-block-start: 100%; inset-inline-end: 0; width: max-content; }
+.note-body-editor .format-menu button { display: flex; align-items: center; gap: .5rem; text-align: start; padding-inline: 6px; }
+.note-body-editor .format-menu button > :first-child { width: 1.7rem; text-align: center; }
+.note-body-editor .block-editor { position: relative; }
+.note-body-editor .slash-menu {
+  position: absolute; inset-inline-start: 0; inset-block-start: var(--menu-top);
+  width: min(100%, 13rem); max-height: 260px; overflow-y: auto;
+}
+.note-body-editor .slash-menu button {
+  justify-content: space-between; gap: 12px; background: transparent; border: 0; border-radius: 6px;
+  min-height: 30px; padding-inline: 9px;
+}
+.note-body-editor .slash-menu kbd { color: var(--muted); font-size: 11px; }
+.note-body-editor .slash-menu :is(button:hover, .selected-command) { background: var(--selected); color: var(--blue); }
+.note-body-editor .body-editor { min-height: 3rem; }
+.note-body-editor .writing-block { min-height: 1.8em; padding: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-body-editor .writing-block[data-block="h1"] { font-size: 1.6em; font-weight: 710; }
+.note-body-editor .writing-block[data-block="h2"] { font-size: 1.35em; font-weight: 690; }
+.note-body-editor .writing-block[data-block="h3"] { font-size: 1.12em; font-weight: 650; }
+.note-body-editor .writing-block[data-block="quote"] { border-inline-start: 3px solid var(--rule); padding-inline-start: .8rem; }
+.note-body-editor .writing-block[data-block="callout"] { background: #faf0dc; border-radius: 7px; padding: .5rem .75rem; }
+.note-body-editor .writing-block[data-block="divider"] { position: relative; }
+.note-body-editor .writing-block[data-block="divider"]::before { position: absolute; inset: 50% 0 auto; content: ""; border-top: 1px solid var(--rule); }
+.note-body-editor .writing-block[data-block="divider"]:focus::before { border-color: var(--blue); }
+.note-body-editor .writing-block:is([data-block="bullet"], [data-block="ordered"]) { display: list-item; margin-inline-start: 1.35rem; }
+.note-body-editor .writing-block[data-block="ordered"] { list-style: decimal; }
+.note-body-editor .writing-block:is([data-block="code"], [data-block="raw"]) {
+  padding: .5rem .75rem; border-radius: 7px; background: #22272e; color: #e6edf3; font: .875rem/1.65 ui-monospace, monospace;
+}
+.note-body-editor .writing-block code { padding: .12em .3em; background: var(--wash); border-radius: .25em; }
+.note-body-editor .writing-block mark, .note-body-editor .inline-format mark { background: #ffe49a; }
+.note-body-editor .writing-block img { max-width: 100%; height: auto; }
+.note-body-editor .markdown-source textarea { font: 13px/1.65 ui-monospace, monospace; }
+
+.note-body-editor .tools button, .note-body-editor .slash-menu button {
+  font-size: .875rem; cursor: pointer;
+}
+.note-body-editor .writing-block:focus-visible { outline-offset: 1px; }
+.note-body-editor .writing-block[data-block="paragraph"]:last-child:empty::before {
+  content: "본문을 쓰거나 /를 입력하세요"; color: var(--muted); pointer-events: none;
+}
+.note-body-editor .writing-block[data-block="rendered"] { white-space: normal; overflow: auto; }
+.note-body-editor .markdown-source textarea {
+  display: block; width: 100%; resize: vertical; border: 1px solid var(--rule); padding: .75rem;
+}
+@media (pointer: coarse) {
+  .note-body-editor .tools button, .note-body-editor .slash-menu button { min-height: 44px; }
+}

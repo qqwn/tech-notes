@@ -33,20 +33,20 @@ export function startEditor() {
     text('[data-login-status]', 'GitHub에서 최신 내용을 불러오는 중입니다.');
     try {
       const repo = await openRepository();
-      const [categories, profile] = await Promise.all([repo.read(categoriesFile), repo.read(profileFile)]).then(
-        (files) => files.map((file) => JSON.parse(file)),
-      );
       const isProfile = mode === 'profile';
       if (mode === 'edit' && (!requestedId || !repo.notes.some(({ path }) => path === noteFile(requestedId)))) {
         throw new Error('수정할 글을 찾을 수 없습니다.');
       }
+      const data = JSON.parse(await repo.read(isProfile ? profileFile : categoriesFile));
       const note = mode === 'edit' ? readNote(await repo.read(noteFile(requestedId))) : null;
       for (const panel of root.querySelectorAll('[data-admin-panel]')) {
         panel.hidden = panel.dataset.adminPanel !== (isProfile ? 'profile' : 'article');
       }
-      root.querySelector('[data-return-reader]').onclick = () => location.assign(returnPath);
-      if (isProfile) startProfileEditor(root, profile, repo);
-      else startWriter(root, { categories, profile, repo, note });
+      for (const button of root.querySelectorAll('[data-return-reader]')) {
+        button.onclick = () => location.assign(returnPath);
+      }
+      if (isProfile) startProfileEditor(root, data, repo);
+      else startWriter(root, { categories: data, repo, note });
       login.hidden = true;
       root.hidden = false;
     } catch (error) {
@@ -80,7 +80,7 @@ export function startEditor() {
   }
 }
 
-function startWriter(root, { categories, profile, repo, note }) {
+function startWriter(root, { categories, repo, note }) {
   const fields = Object.fromEntries([...root.querySelectorAll('[data-field]')].map((field) => [field.dataset.field, field]));
   const preview = root.querySelector('[data-display-preview]');
   const listPreview = root.querySelector('[data-list-preview]');
@@ -101,17 +101,6 @@ function startWriter(root, { categories, profile, repo, note }) {
   let busy = false;
   const pendingLabels = new Map();
 
-  text('[data-saved-profile][data-profile-output="name"]', profile.name);
-  for (const element of root.querySelectorAll('[data-photo-initial][data-saved-profile]')) {
-    element.textContent = profile.name.slice(0, 1);
-  }
-  for (const element of root.querySelectorAll('[data-photo-image][data-saved-profile]')) {
-    if (profile.avatar) { element.src = imageUrl(profile.avatar); element.hidden = false; }
-  }
-  for (const element of root.querySelectorAll('[data-saved-profile][data-profile-output="name"]')) {
-    element.textContent = profile.name;
-  }
-
   for (const { id, name } of categories) fields.category.add(new Option(name, id));
   if (note) {
     fields.title.value = note.data.title;
@@ -121,7 +110,6 @@ function startWriter(root, { categories, profile, repo, note }) {
     saveDraft.hidden = true;
     root.querySelector('.meta-fold').hidden = true;
     publish.textContent = '저장';
-    saveDraft.before(publish);
     deleteButton.setAttribute('aria-label', '글 삭제');
   } else {
     fields.category.value = settings.get('category') ?? '';
@@ -211,7 +199,13 @@ function startWriter(root, { categories, profile, repo, note }) {
     } catch (error) { status.textContent = error.message; }
   });
 
-  const bodyEditor = startBlocks(root, fields.body);
+  const outline = root.querySelector('[data-outline]').parentElement;
+  const bodyEditor = startBlocks(root, fields.body, {
+    onOutline(count) {
+      outline.hidden = !count;
+      outline.parentElement.classList.toggle('article-grid--single', !count);
+    },
+  });
 
   function resizeTitle() {
     if (!fields.title.clientWidth) return;
@@ -374,7 +368,7 @@ function startWriter(root, { categories, profile, repo, note }) {
       const id = requestedId && note ? requestedId : (slug || 'note') + '-' + crypto.randomUUID().slice(0, 8);
       const changes = [{ path: noteFile(id), text: writeNote({ data, body }) }];
       if (uploaded) changes.push({ path: 'public/' + uploaded.path, file: uploaded.file });
-      const result = await repo.commit('docs(content): 글 ' + (note ? '수정' : '발행'), changes);
+      const result = await repo.commit('docs(content): 글 ' + (note ? '수정' : '발행'), changes, [], { allowUnrelatedChanges: Boolean(note) });
       committed = true;
       if (!note) {
         try { localStorage.removeItem(draftKey); } catch { /* The commit already succeeded. */ }

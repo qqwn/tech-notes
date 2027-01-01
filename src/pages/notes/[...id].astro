@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
+import NoteBody from '../../admin/NoteBody.astro';
 import { categoryPath, formatDate, getCategory, getNotes, notePath } from '../../lib/blog';
 
 export const getStaticPaths = (async () => {
@@ -23,7 +24,7 @@ const previous = categoryNotes[index - 1];
 const next = categoryNotes[index + 1];
 ---
 <Base title={data.title} description={data.summary} currentCategory={category.id} headerWrite>
-  <article data-note-id={note.id} data-published-body={note.body}>
+  <article data-note-id={note.id}>
     <nav class="breadcrumb" aria-label="현재 위치"><a href={categoryPath(category.id)}>{category.name}</a></nav>
     <div class="page-actions">
       <h1 class="page-title article-title">{data.title}</h1>
@@ -31,6 +32,7 @@ const next = categoryNotes[index + 1];
       <div class="article-edit-actions" data-note-edit-actions hidden>
         <button type="button" class="manage-action" data-note-save>저장</button>
         <button type="button" class="manage-action" data-note-cancel>취소</button>
+        <button type="button" class="manage-action" data-action="source" aria-pressed="false">Markdown 보기</button>
       </div>
     </div>
     <p class="article-edit-status" data-note-status role="status" hidden></p>
@@ -41,17 +43,19 @@ const next = categoryNotes[index + 1];
       {data.example && <span>예시 글</span>}
     </div>
     <div class:list={['article-grid', { 'article-grid--single': !contents.length }]}>
-      {!!contents.length && (
-        <nav class="toc" aria-label="글 목차">
+        <nav class="toc" aria-label="글 목차" hidden={!contents.length}>
           <h2>목차</h2>
-          <ul>
+          <ul data-reading-outline>
             {contents.map(({ slug, text, depth }) =>
               <li class:list={[{ 'toc-nested': depth === 3 }]}><a href={'#' + slug}>{text}</a></li>
             )}
           </ul>
+          <ul data-outline hidden></ul>
         </nav>
-      )}
-      <div class="prose"><Content /></div>
+      <div class="prose">
+        <div data-note-content data-rendered-body={note.body}><Content /></div>
+        <NoteBody id="inline-note" hidden />
+      </div>
     </div>
     {(previous || next) && (
       <nav class="article-navigation" aria-label="같은 카테고리의 글">
@@ -62,28 +66,9 @@ const next = categoryNotes[index + 1];
   </article>
 </Base>
 <script>
+  import { bindCodeCopy } from '../../admin/note-code.js';
   import { bindNoteEditing } from '../../admin/note-edit-entry.js';
   bindNoteEditing();
 
-  for (const block of document.querySelectorAll('pre.astro-code')) {
-    const code = block.querySelector('code');
-    if (!code || !navigator.clipboard) continue;
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'code-block';
-    block.before(wrapper);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = '코드 복사';
-    button.setAttribute('aria-live', 'polite');
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent ?? '');
-        button.textContent = '복사됨';
-      } catch {
-        button.textContent = '복사 실패';
-      }
-    });
-    wrapper.append(button, block);
-  }
+  bindCodeCopy(document.querySelector('[data-note-content]'));
 </script>

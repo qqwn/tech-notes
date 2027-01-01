@@ -1,4 +1,6 @@
 import { markdown } from './presentation.js';
+import TurndownService from 'turndown';
+import { gfm } from 'turndown-plugin-gfm';
 
 const types = {
   paragraph: ['본문', 'text'],
@@ -11,8 +13,12 @@ const types = {
   divider: ['구분선', 'divider', 'hr'],
   callout: ['강조 박스', 'callout', '강조', '콜아웃'],
   code: ['코드 블록', 'code', '코드'],
+  rendered: ['본문 블록'],
   raw: ['Markdown 블록'],
 };
+const converter = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-' });
+converter.use(gfm);
+converter.addRule('noteHighlight', { filter: 'mark', replacement: (text) => '==' + text + '==' });
 const shortcuts = { '#': 'h1', '##': 'h2', '###': 'h3', '-': 'bullet', '1.': 'ordered', '>': 'quote' };
 const tick = String.fromCharCode(96);
 
@@ -61,6 +67,7 @@ function newBlock(type = 'paragraph', value = '') {
 function loadBlock(type, source, env) {
   const block = newBlock(type);
   if (type === 'raw') block.textContent = source;
+  else if (type === 'rendered') block.innerHTML = markdown.render(source, env);
   else if (type === 'code') {
     const fence = markdown.parse(source, env)[0];
     block.textContent = fence.content.replace(/\n$/, '');
@@ -89,14 +96,14 @@ function readBlocks(source) {
     let block;
     if (token.type === 'heading_open' && ['h1', 'h2', 'h3'].includes(token.tag)) {
       block = loadBlock(token.tag, tokens[index + 1].content, env);
-    } else if (token.type === 'paragraph_open' && single) block = loadBlock('paragraph', original, env);
+    } else if (token.type === 'paragraph_open') block = loadBlock('paragraph', tokens[index + 1].content, env);
     else if (token.type === 'fence' || token.type === 'code_block') block = loadBlock('code', original, env);
     else if (token.type === 'hr') block = loadBlock('divider', '', env);
     else if (callout) block = loadBlock('callout', callout[1], env);
     else if (token.type === 'blockquote_open' && single) block = loadBlock('quote', original.replace(/^> ?/, ''), env);
     else if (token.type === 'bullet_list_open' && single) block = loadBlock('bullet', original.replace(/^\s*[-*+]\s+/, ''), env);
     else if (token.type === 'ordered_list_open' && single) block = loadBlock('ordered', original.replace(/^\s*\d+[.)]\s+/, ''), env);
-    else block = loadBlock('raw', original, env);
+    else block = loadBlock('rendered', original, env);
     blocks.push([block, original]);
   }
   const tail = lines.slice(end).join('\n');
@@ -108,6 +115,7 @@ function writeBlock(block) {
   const type = block.dataset.block;
   if (type === 'divider') return '---';
   if (type === 'raw') return block.innerText;
+  if (type === 'rendered') return converter.turndown(block);
   if (type === 'code') {
     const content = block.innerText;
     const fence = tick.repeat(1 + Math.max(2, ...(content.match(/`+/g) || []).map((run) => run.length)));
@@ -124,7 +132,7 @@ function writeBlock(block) {
   return content.replace(/^(\s*)([-+>]|\d+[.)])(?= )/gm, '$1\\$2');
 }
 
-export function startBlocks(root, source) {
+export function startBlocks(root, source, { title = root.querySelector('[data-field="title"]'), onOutline } = {}) {
   const area = root.querySelector('[data-blocks]');
   const commands = root.querySelector('[data-commands]');
   const blockEditor = commands.parentElement;
@@ -133,7 +141,7 @@ export function startBlocks(root, source) {
   const raw = root.querySelector('[data-markdown-source]');
   const visual = root.querySelector('[data-visual-editor]');
   const inlineToggle = root.querySelector('[data-inline-toggle]');
-  const inlineMenu = root.querySelector('#inline-format-options');
+  const inlineMenu = root.querySelector('[data-inline-options]');
   const originals = new WeakMap();
   let baseline = '';
   let active;
@@ -189,6 +197,7 @@ export function startBlocks(root, source) {
       item.append(button);
       return item;
     }));
+    onOutline?.(headings.length);
   }
 
   function reload() {
@@ -244,7 +253,7 @@ export function startBlocks(root, source) {
     if (!match) return closeCommands();
     const term = match[1].trim().toLowerCase();
     const matches = Object.entries(types).filter(([type, names]) =>
-      type !== 'raw' && names.some((name) => name.toLowerCase().includes(term)));
+      !['raw', 'rendered'].includes(type) && names.some((name) => name.toLowerCase().includes(term)));
     if (!matches.length) return closeCommands();
     commands.replaceChildren(...matches.map(([type, names]) => {
       const button = document.createElement('button');
@@ -276,12 +285,22 @@ export function startBlocks(root, source) {
   area.addEventListener('input', (event) => {
     if (event.isComposing) return;
     const block = event.target.closest('[data-block]');
-    if (block) updateCommands(block);
-    updateOutline();
+    if (block) updateInput(block);
   });
-  area.addEventListener('compositionend', (event) => {
-    updateCommands(event.target);
+  area.addEventListener('compositionend', (event) => updateInput(event.target));
+
+  function updateInput(block) {
+    const shortcut = block.dataset.block === 'paragraph' && /^(#{1,3})[ \t]+([^\r\n]*)$|^(##)([^#\s][^\r\n]*)$/.exec(block.textContent);
+    if (shortcut) {
+      active = block;
+      block.textContent = shortcut[2] ?? shortcut[4];
+      changeType(shortcuts[shortcut[1] ?? shortcut[3]]);
+    }
+    updateCommands(block);
     updateOutline();
+  }
+  area.addEventListener('click', (event) => {
+    if (event.target.closest('a')) event.preventDefault();
   });
   area.addEventListener('paste', (event) => {
     if (event.target.dataset.block === 'divider') { event.preventDefault(); return; }
@@ -307,7 +326,7 @@ export function startBlocks(root, source) {
       && range.isCollapsed && range.focusOffset === block.textContent.length) {
       event.preventDefault();
       changeType(shortcuts[block.textContent], true);
-    } else if (event.key === 'Enter' && !event.shiftKey && !['code', 'raw'].includes(type)) {
+    } else if (event.key === 'Enter' && !event.shiftKey && !['code', 'raw', 'rendered'].includes(type)) {
       event.preventDefault();
       const next = newBlock(['bullet', 'ordered'].includes(type) && block.textContent ? type : 'paragraph');
       if (range.rangeCount && block.contains(range.anchorNode) && block.contains(range.focusNode)) {
@@ -396,8 +415,8 @@ export function startBlocks(root, source) {
     else { reload(); focus(active); }
   };
   source.addEventListener('input', updateOutline);
-  root.querySelector('[data-field="title"]').addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.isComposing) return;
+  title?.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing || !visual.getClientRects().length && !raw.getClientRects().length) return;
     event.preventDefault();
     if (raw.hidden) focus(area.firstElementChild);
     else source.focus();
@@ -407,5 +426,13 @@ export function startBlocks(root, source) {
   return {
     value: () => raw.hidden ? serialize() : source.value,
     clear: () => { source.value = ''; reload(); },
+    load(value) {
+      source.value = value;
+      raw.hidden = true;
+      visual.hidden = false;
+      toggle.textContent = 'Markdown 보기';
+      toggle.setAttribute('aria-pressed', 'false');
+      reload();
+    },
   };
 }

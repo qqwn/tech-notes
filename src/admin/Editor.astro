@@ -1,29 +1,20 @@
+---
+import NoteBody from './NoteBody.astro';
+---
 <div id="tn-flow-editor" lang="ko" hidden>
 <section class="writer" aria-label="tech-notes 관리">
-    <header class="mast">
+    <header class="mast" data-admin-panel="profile" hidden>
       <div class="mast-inner">
         <nav class="admin-nav" aria-label="관리 메뉴" data-admin-panel="profile" hidden>
           <span class="pill" data-admin-panel="profile" hidden aria-current="page">프로필 관리</span>
         </nav>
-        <div class="actions article-actions" data-admin-panel="article">
-          <button class="post-action" type="button" data-action="publish">발행</button>
-          <button class="post-action" type="button" data-action="source" aria-pressed="false">Markdown 보기</button>
-        </div>
         <div class="actions" data-admin-panel="profile" hidden><button class="pill strong" type="button" data-save-profile>프로필 저장</button></div>
       </div>
     </header>
-    <div class="entry-return">
+    <div class="entry-return" data-admin-panel="profile" hidden>
       <button class="pill" type="button" data-return-reader>← <span data-return-label>블로그</span></button>
     </div>
     <div class="admin-post" data-admin-panel="article">
-    <section class="work grid wiki">
-      <aside class="sidebar">
-        <div class="owner"><span class="owner-mark" aria-hidden="true"><span data-photo-initial data-saved-profile></span><img alt="" data-photo-image data-saved-profile hidden></span><strong data-profile-output="name" data-saved-profile></strong></div>
-        <nav aria-label="본문 목차">
-          <span class="field-label">본문 목차</span>
-          <ol class="outline" data-outline></ol>
-        </nav>
-      </aside>
       <div class="post-editor">
         <label class="entry-category">
           <span class="sr-only">카테고리</span>
@@ -33,45 +24,28 @@
           <label class="title"><span class="sr-only">글 제목</span>
             <textarea data-field="title" rows="1" placeholder="제목을 입력하세요" maxlength="120"></textarea>
           </label>
-          <div class="post-actions" role="group" aria-label="글 관리">
-            <button class="post-action" type="button" data-action="save">저장</button>
-            <button class="post-action" type="button" data-action="delete" aria-label="초안 삭제">삭제</button>
+          <div class="article-edit-actions" role="group" aria-label="글 관리">
+            <button class="manage-action" type="button" data-action="publish">발행</button>
+            <button class="manage-action" type="button" data-return-reader>취소</button>
+            <button class="manage-action" type="button" data-action="source" aria-pressed="false">Markdown 보기</button>
           </div>
         </div>
         <label class="post-subtitle">
           <span class="sr-only">부제목</span>
-          <textarea rows="2" data-field="summary" maxlength="160" placeholder="부제목을 입력하세요"></textarea>
+          <textarea rows="1" data-field="summary" maxlength="160" placeholder="부제목을 입력하세요"></textarea>
         </label>
-        <p class="post-author" data-profile-output="name" data-saved-profile></p>
-        <p class="post-status" data-status role="status"></p>
-        <div data-visual-editor>
-          <div class="tools" role="group" aria-label="블록 서식">
-            <button type="button" data-block-type="paragraph">본문</button>
-            <button type="button" data-block-type="h1">제목 1</button>
-            <button type="button" data-block-type="h2">제목 2</button>
-            <button type="button" data-block-type="h3">제목 3</button>
-            <button type="button" data-block-type="bullet">목록</button>
-            <button type="button" data-block-type="code">코드 블록</button>
-            <span class="inline-format">
-              <button type="button" data-inline-toggle aria-label="글자 서식" aria-controls="inline-format-options" aria-expanded="false">⋮</button>
-              <span id="inline-format-options" class="format-menu" role="group" aria-label="선택한 글자 서식" hidden>
-                <button type="button" data-mark="bold"><b aria-hidden="true">B</b>굵게</button>
-                <button type="button" data-mark="italic"><i aria-hidden="true">I</i>기울임</button>
-                <button type="button" data-mark="strikeThrough"><s aria-hidden="true">S</s>취소선</button>
-                <button type="button" data-mark="mark"><mark aria-hidden="true">A</mark>하이라이트</button>
-                <button type="button" data-mark="code"><code aria-hidden="true">&#96;x&#96;</code>인라인 코드</button>
-              </span>
-            </span>
-          </div>
-          <div class="block-editor">
-            <div class="body-editor" data-blocks aria-label="글 본문"></div>
-            <div class="format-menu slash-menu" data-commands role="group" aria-label="블록 명령" hidden></div>
-          </div>
+        <div class="post-actions" role="group" aria-label="초안 및 삭제">
+            <button class="post-action" type="button" data-action="save">초안 저장</button>
+            <button class="post-action" type="button" data-action="delete" aria-label="초안 삭제">삭제</button>
         </div>
-        <label class="field markdown-source" data-markdown-source hidden>
-          <span>Markdown 원문</span>
-          <textarea data-field="body" rows="12" spellcheck="false"></textarea>
-        </label>
+        <p class="post-status" data-status role="status"></p>
+        <div class="article-grid article-grid--single">
+          <nav class="toc" aria-label="글 목차" hidden>
+            <h2>목차</h2>
+            <ul data-outline></ul>
+          </nav>
+          <div class="prose"><NoteBody /></div>
+        </div>
         <dialog class="post-delete-dialog" data-delete-dialog aria-labelledby="post-delete-title">
           <form method="dialog">
             <h2 id="post-delete-title">이 초안을 삭제할까요?</h2>
@@ -110,8 +84,6 @@
           </div>
         </details>
       </div>
-    </section>
-
     </div>
     <section class="work profile-work" data-admin-panel="profile" hidden>
       <div class="profile-heading"><h1>프로필 수정</h1><p class="profile-status" aria-live="polite"></p></div>

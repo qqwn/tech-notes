@@ -6,6 +6,7 @@ const api = 'https://api.github.com';
 const branchName = 'main';
 const branchRef = 'refs/heads/' + branchName;
 const changedMessage = '그 사이 저장소가 변경됐습니다. 편집 내용을 보관하고 새로 열어 변경을 확인하세요.';
+const noteChangedMessage = '편집하는 동안 같은 글이 변경됐습니다. 입력한 내용을 복사하고 글을 다시 열어 변경을 확인하세요.';
 const notesDirectory = 'src/content/notes/';
 export const categoriesFile = 'src/data/categories.json';
 export const profileFile = 'src/data/profile.json';
@@ -93,13 +94,14 @@ function encodeBytes(bytes) {
 }
 
 export async function openRepository() {
-  const branch = await request('/repos/' + repo + '/branches/' + branchName);
+  const branch = await request('/repos/' + repo + '/branches/' + branchName, { cache: 'no-store' });
   const head = branch.commit.sha;
   const tree = await request('/repos/' + repo + '/git/trees/' + branch.commit.commit.tree.sha + '?recursive=1');
   if (tree.truncated) throw new Error('저장소 파일 목록을 모두 읽을 수 없습니다.');
   const notes = tree.tree.filter(({ path, type }) =>
     type === 'blob' && path.startsWith(notesDirectory) && /\/[^_][^/]*\.md$/i.test(path));
   const paths = new Set(tree.tree.map(({ path }) => path));
+  const originalEntries = new Map(tree.tree.map(({ path, sha, type, mode }) => [path, [sha, type, mode].join(':')]));
   const files = new Map();
 
   function read(file) {
@@ -111,13 +113,7 @@ export async function openRepository() {
     return files.get(file);
   }
 
-  async function commit(message, changes, removedPaths = []) {
-    const ref = await request('/repos/' + repo + '/git/ref/heads/' + branchName);
-    if (ref.ref !== branchRef || !ref.node_id || ref.object?.type !== 'commit') {
-      throw new Error('GitHub에서 저장할 브랜치를 확인할 수 없습니다.');
-    }
-    if (ref.object.sha !== head) throw new Error(changedMessage);
-
+  async function commit(message, changes, removedPaths = [], { allowUnrelatedChanges = false } = {}) {
     const additions = await Promise.all(changes.map(async ({ path, text, file }) => ({
       path,
       contents: encodeBytes(file ? new Uint8Array(await file.arrayBuffer()) : new TextEncoder().encode(text)),
@@ -125,28 +121,47 @@ export async function openRepository() {
     const fileChanges = {};
     if (additions.length) fileChanges.additions = additions;
     if (removedPaths.length) fileChanges.deletions = removedPaths.map((path) => ({ path }));
-    const result = await request('/graphql', {
-      method: 'POST',
-      body: JSON.stringify({
-        query: 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }',
-        variables: { input: { branch: { id: ref.node_id },
-          expectedHeadOid: head, message: { headline: message }, fileChanges } },
-      }),
-    });
-    const saved = result.data?.createCommitOnBranch?.commit;
-    if (saved) return saved;
-    const errors = result.errors ?? [];
-    if (errors.some(({ message = '' }) => /expected head|head.*mismatch|conflict/i.test(message))) {
-      throw new Error(changedMessage);
+    const touched = [...changes.map(({ path }) => path), ...removedPaths];
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const ref = await request('/repos/' + repo + '/git/ref/heads/' + branchName, { cache: 'no-store' });
+      if (ref.ref !== branchRef || !ref.node_id || ref.object?.type !== 'commit' || !ref.object.sha) {
+        throw new Error('GitHub에서 저장할 브랜치를 확인할 수 없습니다.');
+      }
+      const latestHead = ref.object.sha;
+      if (latestHead !== head) {
+        if (!allowUnrelatedChanges) throw new Error(changedMessage);
+        const tip = await request('/repos/' + repo + '/git/commits/' + latestHead);
+        const latest = await request('/repos/' + repo + '/git/trees/' + tip.tree.sha + '?recursive=1');
+        if (latest.truncated) throw new Error('변경된 저장소의 파일 목록을 모두 읽을 수 없습니다.');
+        const entries = new Map(latest.tree.map(({ path, sha, type, mode }) => [path, [sha, type, mode].join(':')]));
+        if (touched.some((path) => entries.get(path) !== originalEntries.get(path))) throw new Error(noteChangedMessage);
+      }
+
+      const result = await request('/graphql', {
+        method: 'POST',
+        body: JSON.stringify({
+          query: 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid url } } }',
+          variables: { input: { branch: { id: ref.node_id },
+            expectedHeadOid: latestHead, message: { headline: message }, fileChanges } },
+        }),
+      });
+      const saved = result.data?.createCommitOnBranch?.commit;
+      if (saved) return saved;
+      const errors = result.errors ?? [];
+      if (errors.some(({ type, message = '' }) => type === 'STALE_DATA' || /expected head|head.*mismatch|conflict/i.test(message))) {
+        if (allowUnrelatedChanges) continue;
+        throw new Error(changedMessage);
+      }
+      if (errors.some(({ type, message = '' }) => type === 'FORBIDDEN' ||
+        /resource not accessible|permission|forbidden|not authorized/i.test(message))) {
+        throw new Error('GitHub가 저장 권한을 거부했습니다. GitHub App의 저장소 쓰기 권한을 확인하세요.');
+      }
+      if (errors.some(({ extensions }) => extensions?.problems?.length)) {
+        throw new Error('GitHub가 저장 요청 형식을 거절했습니다. 개발자 도구의 GraphQL 응답을 확인하세요.');
+      }
+      throw new Error('GitHub가 저장 요청을 처리하지 못했습니다. 개발자 도구의 GraphQL 응답을 확인하세요.');
     }
-    if (errors.some(({ type, message = '' }) => type === 'FORBIDDEN' ||
-      /resource not accessible|permission|forbidden|not authorized/i.test(message))) {
-      throw new Error('GitHub가 저장 권한을 거부했습니다. GitHub App의 저장소 쓰기 권한을 확인하세요.');
-    }
-    if (errors.some(({ extensions }) => extensions?.problems?.length)) {
-      throw new Error('GitHub가 저장 요청 형식을 거절했습니다. 개발자 도구의 GraphQL 응답을 확인하세요.');
-    }
-    throw new Error('GitHub가 저장 요청을 처리하지 못했습니다. 개발자 도구의 GraphQL 응답을 확인하세요.');
+    throw new Error('저장소에 새 커밋이 계속 들어오고 있습니다. 잠시 뒤 다시 저장하세요.');
   }
 
   return { paths, notes, read, commit };
