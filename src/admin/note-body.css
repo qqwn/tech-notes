@@ -79,6 +79,10 @@
 }
 .note-body-editor .code-exit kbd { color: var(--blue); font: inherit; font-weight: 650; }
 .note-body-editor .block-content { position: relative; min-width: 0; }
+.note-body-editor .body-editor:is(:focus, :focus-visible) { outline: none; }
+.note-body-editor .editor-row.is-selected::after {
+  content: ''; position: absolute; inset: 0 -.25rem; border-radius: .25rem; background: #2458ad24; pointer-events: none;
+}
 .note-body-editor .code-preview,
 .note-body-editor .writing-block[data-block="code"] {
   margin: 0; padding: .65rem .75rem; min-height: 3rem; white-space: pre-wrap; overflow-wrap: anywhere;

@@ -5,6 +5,7 @@ import { noteColorClasses, palettes } from './note-colors.js';
 import { createWidePicker } from './wide-picker.js';
 import { breakLine, shiftLines } from './code-indent.js';
 import { caretAtEdge, placeCaret } from './block-caret.js';
+import { startBlockSelection } from './block-selection.js';
 
 const types = {
   paragraph: ['본문', 'text'],
@@ -272,13 +273,14 @@ export function startBlocks(root, initialBody, {
     return blocks().map(blockSignature).join('\u0000');
   }
 
+  function blockSource(block) {
+    const original = originals.get(block);
+    return original?.signature === blockSignature(block) ? original.source : writeBlock(block);
+  }
+
   function serialize() {
     if (signature() === baseline) return source;
-    return blocks().map((block) => {
-      const original = originals.get(block);
-      if (original?.signature === blockSignature(block)) return original.source;
-      return writeBlock(block);
-    }).filter((part) => part.trim()).join('\n\n');
+    return blocks().map(blockSource).filter((part) => part.trim()).join('\n\n');
   }
 
   function updateOutline() {
@@ -304,18 +306,22 @@ export function startBlocks(root, initialBody, {
     onOutline?.(headings.length);
   }
 
-  function reload() {
-    showMenu();
-    area.replaceChildren();
-    for (const [block, original] of readBlocks(source)) {
+  function createRows(text) {
+    return readBlocks(text).map(([block, original]) => {
       for (const image of block.querySelectorAll('img[src]')) {
         const upload = uploads.get(image.getAttribute('src'));
         if (upload) image.srcset = upload.previewUrl;
       }
       originals.set(block, { signature: blockSignature(block), source: original });
-      area.append(wrap(block));
+      const entry = wrap(block);
       if (block.dataset.block === 'code') refreshCode(block);
-    }
+      return entry;
+    });
+  }
+
+  function reload() {
+    showMenu();
+    area.replaceChildren(...createRows(source));
     area.append(wrap(newBlock()));
     baseline = signature();
     active = blockIn(area.firstElementChild);
@@ -424,6 +430,13 @@ export function startBlocks(root, initialBody, {
     commands.hidden = false;
   }
 
+  const selecting = startBlockSelection({
+    area, blockIn, focus, write: blockSource, createRow: () => wrap(newBlock()),
+    onStart() { showMenu(); closeCommands(); },
+    onChange: updateOutline,
+    onError: onImageError,
+  });
+
   area.addEventListener('focusin', (event) => {
     const block = event.target.closest('[data-block]');
     if (block && block !== active) closeCommands();
@@ -463,7 +476,9 @@ export function startBlocks(root, initialBody, {
     event.preventDefault();
     const images = [...event.clipboardData.files].filter((file) => file.type.startsWith('image/'));
     if (images.length) { insertImages(images); return; }
-    document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+    const text = event.clipboardData.getData('text/plain');
+    if (selecting.isCopied(text)) selecting.insert(createRows(text), event.target);
+    else document.execCommand('insertText', false, text);
   });
   area.addEventListener('keydown', (event) => {
     if (event.isComposing || event.keyCode === 229) return;
@@ -489,6 +504,9 @@ export function startBlocks(root, initialBody, {
         markCommand();
         commands.children[commandIndex].scrollIntoView({ block: 'nearest' });
       }
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      selecting.select(row(block));
     } else if (vertical) {
       const down = event.key === 'ArrowDown';
       const column = caretAtEdge(block, down);
