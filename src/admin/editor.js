@@ -119,6 +119,7 @@ function startWriter(root, { categories, profile, repo, note }) {
     fields.category.value = note.data.category;
     fields.body.value = note.body;
     saveDraft.hidden = true;
+    root.querySelector('.meta-fold').hidden = true;
     publish.textContent = '저장';
     saveDraft.before(publish);
     deleteButton.setAttribute('aria-label', '글 삭제');
@@ -363,9 +364,12 @@ function startWriter(root, { categories, profile, repo, note }) {
     try {
       const summary = valuesToSave.summary.trim() || title;
       const data = { ...note?.data, title, summary, category: valuesToSave.category,
-        published: note?.data.published || today(), thumbnail: valuesToSave.thumbnail };
+        published: note?.data.published || today() };
       if (note) data.updated = today();
-      if (!note) data.draft = false;
+      if (!note) {
+        data.draft = false;
+        data.thumbnail = valuesToSave.thumbnail;
+      }
       const slug = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
       const id = requestedId && note ? requestedId : (slug || 'note') + '-' + crypto.randomUUID().slice(0, 8);
       const changes = [{ path: noteFile(id), text: writeNote({ data, body }) }];

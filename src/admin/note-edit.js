@@ -104,11 +104,9 @@ export async function editNote(article, trigger) {
   const status = article.querySelector('[data-note-status]');
   const save = actions.querySelector('[data-note-save]');
   const cancel = actions.querySelector('[data-note-cancel]');
-  const settings = actions.querySelector('[data-note-settings]');
   const originalTitle = title.textContent;
   const originalSummary = summary.textContent;
   const body = bindBody(prose, note.body);
-  settings.href = trigger.href;
   title.textContent = note.data.title;
   editable(title, '글 제목');
   editable(summary, '부제목');
