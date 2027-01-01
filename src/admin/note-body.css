@@ -44,10 +44,8 @@
 .note-body-editor .tools button, .note-body-editor .slash-menu button {
   font-size: .875rem; cursor: pointer;
 }
-.note-body-editor .writing-block:focus-visible { outline-offset: 1px; }
-.note-body-editor .writing-block[data-block="paragraph"]:last-child:empty::before {
-  content: "본문을 쓰거나 /를 입력하세요"; color: var(--muted); pointer-events: none;
-}
+.note-body-editor .writing-block:focus,
+.note-body-editor .markdown-source textarea:focus { outline: none; }
 .note-body-editor .writing-block[data-block="rendered"] { white-space: normal; overflow: auto; }
 .note-body-editor .markdown-source textarea {
   display: block; width: 100%; resize: vertical; border: 1px solid var(--rule); padding: .75rem;

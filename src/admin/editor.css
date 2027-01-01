@@ -26,6 +26,7 @@
     #tn-flow-editor .writer button { cursor: pointer; }
     #tn-flow-editor .writer :is(button,input,select,textarea,summary,label):focus-visible,
     #tn-flow-editor .upload:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
+    #tn-flow-editor .post-editor :is([data-field="title"], [data-field="summary"], [data-field="body"]):focus { outline: none; }
     #tn-flow-editor .mast { border-bottom: 1px solid var(--line); }
     #tn-flow-editor .mast-inner { min-height: 61px; display: flex; align-items: center; justify-content: space-between; gap: 7px 18px; padding-block: 8px; }
     #tn-flow-editor .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
