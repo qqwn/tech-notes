@@ -275,28 +275,6 @@ img { display: block; max-width: 100%; }
 .prose .note-bg-default { background: #fff; }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-page-entry] > :is(.profile, .recent, .breadcrumb, .page-actions, .category-preview, .activity, .empty-state, .pagination),
-  [data-page-entry] > .post-card-layout > .post-list--cards > li,
-  [data-page-entry] > [data-note-id] > :is(.breadcrumb, .page-actions, .article-summary, .article-meta, .article-grid, .article-navigation) {
-    animation: page-content-enter 360ms cubic-bezier(.2, .65, .3, 1) backwards;
-    animation-delay: var(--page-entry-delay, 0ms);
-  }
-
-  [data-page-entry] > :is(.recent, .category-preview, .activity, .empty-state, .pagination),
-  [data-page-entry] > .post-card-layout,
-  [data-page-entry] > [data-note-id] > :is(.article-summary, .article-meta, .article-grid, .article-navigation) {
-    --page-entry-delay: 65ms;
-  }
-
-  [data-page-entry] > .post-card-layout > .post-list--cards > li:nth-child(4n + 2) { --page-entry-delay: 90ms; }
-  [data-page-entry] > .post-card-layout > .post-list--cards > li:nth-child(4n + 3) { --page-entry-delay: 115ms; }
-  [data-page-entry] > .post-card-layout > .post-list--cards > li:nth-child(4n + 4) { --page-entry-delay: 140ms; }
-
-  @keyframes page-content-enter {
-    from { opacity: 0; translate: 0 16px; }
-    to { opacity: 1; translate: 0 0; }
-  }
-
   :is(.manage-action, .note-text-action, [data-save-profile]):not(:disabled) { position: relative; transition: transform .16s ease-out; }
   @media (hover: hover) {
     :is(.manage-action, .note-text-action, [data-save-profile]):hover:not(:disabled) { transform: translateY(-2px); }

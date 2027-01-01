@@ -9,7 +9,6 @@ export function bindNoteEditing() {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (opening) return;
-    article.closest('[data-page-entry]')?.removeAttribute('data-page-entry');
     const status = article.querySelector('[data-note-status]');
     opening = true;
     status.hidden = false;

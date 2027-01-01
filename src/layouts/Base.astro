@@ -18,7 +18,6 @@ const {
   headerWrite = false,
   noindex = false,
   wide = false,
-  pageEntry = true,
 } = Astro.props;
 const navigation = [
   { id: 'posts', label: '전체 글' },
@@ -80,16 +79,7 @@ const navigation = [
           </nav>
         </aside>
       )}
-      <main id="main" tabindex="-1">
-        {pageEntry && (
-          <script is:inline>
-            if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
-              document.currentScript.parentElement.setAttribute('data-page-entry', '');
-            }
-          </script>
-        )}
-        <slot />
-      </main>
+      <main id="main" tabindex="-1"><slot /></main>
     </div>
 
     <script>
