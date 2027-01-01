@@ -37,9 +37,11 @@ export function startProfileEditor(root, profile, repo) {
   let view = 'home';
   let year;
   let committed = false;
+  const originalActivities = new WeakMap();
 
   function addActivity(activity = {}) {
     const item = template.content.firstElementChild.cloneNode(true);
+    originalActivities.set(item, activity);
     const inputs = [...item.querySelectorAll('[data-event-field]')];
     for (const input of inputs) input.value = activity[input.dataset.eventField] ?? '';
     function updateLabel() {
@@ -60,10 +62,12 @@ export function startProfileEditor(root, profile, repo) {
   function current() {
     const data = Object.fromEntries(Object.entries(fields).map(([name, input]) => [name, input.value.trim()]));
     return {
-      ...profile, ...data, avatar: uploaded?.path || avatar, activities: [...activities.children].map((item) =>
-        Object.fromEntries([...item.querySelectorAll('[data-event-field]')].map(
+      ...profile, ...data, avatar: uploaded?.path || avatar, activities: [...activities.children].map((item) => ({
+        ...originalActivities.get(item),
+        ...Object.fromEntries([...item.querySelectorAll('[data-event-field]')].map(
           (field) => [field.dataset.eventField, field.value.trim()],
-        ))),
+        )),
+      })),
     };
   }
 
