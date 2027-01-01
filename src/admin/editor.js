@@ -91,6 +91,8 @@ function startWriter(root, { categories, repo, note }) {
   const saveDraft = root.querySelector('[data-action="save"]');
   const thumbnail = root.querySelector('[data-thumbnail]');
   const status = root.querySelector('[data-status]');
+  const draftSaved = root.querySelector('[data-draft-saved]');
+  let draftSavedTimer;
   const fileInput = root.querySelector('[data-image-input]');
   let chosen = note?.data.thumbnail ?? '';
   let fallback = defaultThumbnail;
@@ -339,15 +341,23 @@ function startWriter(root, { categories, repo, note }) {
     for (const button of [publish, deleteButton, saveDraft]) button.disabled = next || committed;
   }
 
+  function showDraftSaved(saved) {
+    clearTimeout(draftSavedTimer);
+    draftSaved.textContent = saved ? '초안 저장됨' : '';
+    if (saved) draftSavedTimer = setTimeout(showDraftSaved, 2500);
+  }
+
   saveDraft.addEventListener('click', async () => {
     if (busy || committed) return;
+    showDraftSaved(false);
     setBusy(true);
     try {
       const draft = { ...values(), thumbnail: chosen, fallback };
       if (uploaded) draft.upload = await imageToDraft(uploaded);
       draft.bodyImages = await Promise.all(bodyEditor.images().map(imageToDraft));
       localStorage.setItem(draftKey, JSON.stringify(draft));
-      status.textContent = '초안을 이 브라우저에 저장했습니다.';
+      status.textContent = '';
+      showDraftSaved(true);
     } catch {
       status.textContent = '이 브라우저에 초안을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.';
     } finally {
@@ -404,6 +414,7 @@ function startWriter(root, { categories, repo, note }) {
   });
   deleteDialog.addEventListener('close', async () => {
     if (deleteDialog.returnValue !== 'delete' || busy || committed) return;
+    showDraftSaved(false);
     setBusy(true);
     try {
       if (note) {

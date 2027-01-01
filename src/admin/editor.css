@@ -200,3 +200,13 @@
 }
 #tn-flow-editor .title textarea { line-height: 1.18; font-weight: 760; letter-spacing: -.05em; }
 #tn-flow-editor .post-status:empty { display: none; }
+#tn-flow-editor .draft-saved { display: inline-flex; align-items: center; gap: .35rem; color: var(--blue); font-size: .75rem; }
+#tn-flow-editor .draft-saved:empty { display: none; }
+#tn-flow-editor .draft-saved::before {
+  content: ''; width: .3rem; height: .55rem; margin: -.15rem .1rem 0 .15rem;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tn-flow-editor .draft-saved:not(:empty) { animation: draft-saved .2s ease-out; }
+}
+@keyframes draft-saved { from { opacity: 0; transform: scale(.94); } }
