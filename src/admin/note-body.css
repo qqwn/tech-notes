@@ -28,7 +28,7 @@
 .note-body-editor .writing-block:is([data-block="bullet"], [data-block="ordered"]) { display: list-item; margin-inline-start: 1.35rem; }
 .note-body-editor .writing-block[data-block="ordered"] { list-style: decimal; }
 .note-body-editor .writing-block[data-block="raw"] {
-  padding: .5rem .75rem; border-radius: 7px; background: #22272e; color: #e6edf3; font: .875rem/1.65 ui-monospace, monospace;
+  padding: .5rem .75rem; border-radius: 7px; background: #f1f3f5; color: #232c3a; font: .875rem/1.65 ui-monospace, monospace;
 }
 .note-body-editor .writing-block code { padding: .12em .3em; background: var(--wash); border-radius: .25em; }
 .note-body-editor .writing-block mark { background: #ffe49a; }
@@ -68,7 +68,7 @@
   width: 1.5rem; justify-content: center; border: 1px solid var(--rule); font-weight: 650;
   color: var(--note-ink, var(--ink)); background: var(--note-bg, transparent);
 }
-.note-body-editor .editor-row--code { margin-block: .65rem; border: 1px solid var(--rule); border-radius: .55rem; background: #f3f6fb; }
+.note-body-editor .editor-row--code { margin-block: .65rem; border: 1px solid var(--rule); border-radius: .55rem; background: #f1f3f5; }
 .note-body-editor .code-header {
   display: flex; align-items: center; justify-content: space-between; gap: .5rem;
   padding: .375rem .5rem .375rem .75rem; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: .6875rem;

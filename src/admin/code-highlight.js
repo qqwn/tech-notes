@@ -1,5 +1,6 @@
 import { createHighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
+import codeTheme from '../lib/code-theme.mjs';
 
 const grammars = {
   python: () => import('shiki/langs/python.mjs'),
@@ -11,7 +12,7 @@ const grammars = {
   java: () => import('shiki/langs/java.mjs'),
 };
 const highlighter = createHighlighterCore({
-  themes: [import('shiki/themes/github-light.mjs')],
+  themes: [codeTheme],
   langs: [],
   engine: createJavaScriptRegexEngine(),
 });
@@ -22,5 +23,5 @@ export async function codeTokens(source, lang) {
   if (!loaded.has(lang)) loaded.set(lang, highlighter.then((instance) => instance.loadLanguage(grammars[lang]())));
   await loaded.get(lang);
   const instance = await highlighter;
-  return instance.codeToTokens(source, { lang, theme: 'github-light' }).tokens;
+  return instance.codeToTokens(source, { lang, theme: codeTheme.name }).tokens;
 }

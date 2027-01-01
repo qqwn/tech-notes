@@ -198,8 +198,8 @@ img { display: block; max-width: 100%; }
 .prose p + p { margin-top: .85rem; }
 .prose a { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; }
 .prose :not(pre) > code { padding: .12em .3em; border-radius: .2em; background: var(--wash); font-size: .9em; }
-.prose pre { padding: 1rem; margin: .8rem 0; overflow-x: auto; border-radius: .55rem; font-size: .875rem; }
-[data-note-content] pre:not(.astro-code) { color: #e6edf3; background: #22272e; }
+.prose pre { padding: 1rem; margin: .8rem 0; overflow-x: auto; border: 1px solid var(--rule); border-radius: .55rem; font-size: .875rem; }
+[data-note-content] pre:not(.astro-code) { color: #232c3a; background: #f1f3f5; }
 .code-block { position: relative; }
 .code-block button { position: absolute; top: .5rem; right: .5rem; padding: .3rem .6rem; border: 1px solid var(--rule); border-radius: .35rem; background: #fff; color: var(--blue); cursor: pointer; font-size: .8125rem; }
 .code-block pre { padding-top: 2.75rem; }
