@@ -1,4 +1,4 @@
-import { markdown } from './presentation.js';
+import { markdown, prepareImage, publicPath } from './presentation.js';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 
@@ -132,17 +132,20 @@ function writeBlock(block) {
   return content.replace(/^(\s*)([-+>]|\d+[.)])(?= )/gm, '$1\\$2');
 }
 
-export function startBlocks(root, source, { title = root.querySelector('[data-field="title"]'), onOutline } = {}) {
+export function startBlocks(root, initialBody, {
+  title = root.querySelector('[data-field="title"]'), onOutline, onImageError, images = [],
+} = {}) {
   const area = root.querySelector('[data-blocks]');
   const commands = root.querySelector('[data-commands]');
   const blockEditor = commands.parentElement;
   const outline = root.querySelector('[data-outline]');
-  const toggle = root.querySelector('[data-action="source"]');
-  const raw = root.querySelector('[data-markdown-source]');
-  const visual = root.querySelector('[data-visual-editor]');
+  const imageButton = root.querySelector('[data-body-image-add]');
+  const imageInput = root.querySelector('[data-body-image]');
   const inlineToggle = root.querySelector('[data-inline-toggle]');
   const inlineMenu = root.querySelector('[data-inline-options]');
   const originals = new WeakMap();
+  const uploads = new Map();
+  let source = initialBody;
   let baseline = '';
   let active;
   let selection;
@@ -159,7 +162,7 @@ export function startBlocks(root, source, { title = root.querySelector('[data-fi
   }
 
   function serialize() {
-    if (signature() === baseline) return source.value;
+    if (signature() === baseline) return source;
     return [...area.querySelectorAll(':scope > [data-block]')].map((block) => {
       const original = originals.get(block);
       if (original?.html === block.innerHTML && original.type === block.dataset.block) return original.source;
@@ -168,31 +171,21 @@ export function startBlocks(root, source, { title = root.querySelector('[data-fi
   }
 
   function updateOutline() {
-    const headings = raw.hidden ? [...area.querySelectorAll(':scope > [data-block]')].flatMap((block) => {
+    const headings = [...area.querySelectorAll(':scope > [data-block]')].flatMap((block) => {
       if (/^h[1-3]$/.test(block.dataset.block) && block.textContent.trim()) {
         return [{ level: Number(block.dataset.block[1]), title: block.textContent, block }];
       }
       return [];
-    }) : markdown.parse(source.value, {}).flatMap((token, index, tokens) => {
-      if (token.type !== 'heading_open' || !/^h[1-3]$/.test(token.tag)) return [];
-      return [{ level: Number(token.tag[1]), title: tokens[index + 1].content, line: token.map[0] }];
     });
-    outline.replaceChildren(...headings.map(({ level, title, block, line }) => {
+    outline.replaceChildren(...headings.map(({ level, title, block }) => {
       const item = document.createElement('li');
       item.style.paddingInlineStart = (level - 1) * .65 + 'rem';
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = title;
       button.onclick = () => {
-        if (block) {
-          block.scrollIntoView({ block: 'center' });
-          focus(block);
-        } else {
-          const lines = source.value.split('\n');
-          const offset = lines.slice(0, line).reduce((length, value) => length + value.length + 1, 0);
-          source.focus();
-          source.setSelectionRange(offset, offset + lines[line].length);
-        }
+        block.scrollIntoView({ block: 'center' });
+        focus(block);
       };
       item.append(button);
       return item;
@@ -201,9 +194,12 @@ export function startBlocks(root, source, { title = root.querySelector('[data-fi
   }
 
   function reload() {
-    const plain = source.value;
     area.replaceChildren();
-    for (const [block, original] of readBlocks(plain)) {
+    for (const [block, original] of readBlocks(source)) {
+      for (const image of block.querySelectorAll('img[src]')) {
+        const upload = uploads.get(image.getAttribute('src'));
+        if (upload) image.srcset = upload.previewUrl;
+      }
       originals.set(block, { html: block.innerHTML, type: block.dataset.block, source: original });
       area.append(block);
     }
@@ -213,6 +209,51 @@ export function startBlocks(root, source, { title = root.querySelector('[data-fi
     closeCommands();
     updateOutline();
   }
+
+  function addUpload(upload) {
+    const src = publicPath(upload.path);
+    uploads.set(src, { ...upload, previewUrl: URL.createObjectURL(upload.file) });
+    return src;
+  }
+
+  function clearUploads() {
+    for (const { previewUrl } of uploads.values()) URL.revokeObjectURL(previewUrl);
+    uploads.clear();
+  }
+
+  function insertImages(files) {
+    try {
+      const prepared = [...files].map(prepareImage);
+      if (!prepared.length) return;
+      let block = active?.isConnected ? active : area.lastElementChild;
+      for (const upload of prepared) {
+        if (block.dataset.block !== 'paragraph' || block.textContent.trim() || block.querySelector('img')) {
+          const next = newBlock();
+          block.after(next);
+          block = next;
+        }
+        const image = document.createElement('img');
+        const src = addUpload(upload);
+        image.srcset = uploads.get(src).previewUrl;
+        image.src = src;
+        image.alt = upload.file.name.replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim() || '사진';
+        block.replaceChildren(image);
+      }
+      const next = block.nextElementSibling || newBlock();
+      if (!next.isConnected) block.after(next);
+      focus(next);
+      closeCommands();
+    } catch (error) {
+      onImageError?.(error.message);
+    }
+  }
+
+  imageButton.onmousedown = (event) => event.preventDefault();
+  imageButton.onclick = () => imageInput.click();
+  imageInput.onchange = () => {
+    insertImages(imageInput.files);
+    imageInput.value = '';
+  };
 
   function closeCommands() {
     commands.hidden = true;
@@ -305,6 +346,8 @@ export function startBlocks(root, source, { title = root.querySelector('[data-fi
   area.addEventListener('paste', (event) => {
     if (event.target.dataset.block === 'divider') { event.preventDefault(); return; }
     event.preventDefault();
+    const images = [...event.clipboardData.files].filter((file) => file.type.startsWith('image/'));
+    if (images.length) { insertImages(images); return; }
     document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
   });
   area.addEventListener('keydown', (event) => {
@@ -404,35 +447,33 @@ export function startBlocks(root, source, { title = root.querySelector('[data-fi
     if (event.key === 'Escape') { showInline(false); inlineToggle.focus(); }
   });
 
-  toggle.onclick = () => {
-    const open = raw.hidden;
-    if (open) source.value = serialize();
-    raw.hidden = !open;
-    visual.hidden = open;
-    toggle.textContent = open ? '본문 편집' : 'Markdown 보기';
-    toggle.setAttribute('aria-pressed', String(open));
-    if (open) { updateOutline(); source.focus(); }
-    else { reload(); focus(active); }
-  };
-  source.addEventListener('input', updateOutline);
   title?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.isComposing || !visual.getClientRects().length && !raw.getClientRects().length) return;
+    if (event.key !== 'Enter' || event.isComposing || !area.getClientRects().length) return;
     event.preventDefault();
-    if (raw.hidden) focus(area.firstElementChild);
-    else source.focus();
+    focus(area.firstElementChild);
   });
 
+  function load(value) {
+    clearUploads();
+    source = value;
+    reload();
+  }
+
+  for (const upload of images) addUpload(upload);
   reload();
   return {
-    value: () => raw.hidden ? serialize() : source.value,
-    clear: () => { source.value = ''; reload(); },
-    load(value) {
-      source.value = value;
-      raw.hidden = true;
-      visual.hidden = false;
-      toggle.textContent = 'Markdown 보기';
-      toggle.setAttribute('aria-pressed', 'false');
-      reload();
+    value: serialize,
+    images() {
+      const used = new Set([...area.querySelectorAll('img[src]')].map((image) => image.getAttribute('src')));
+      return [...uploads].filter(([src]) => used.has(src)).map(([, { path, file }]) => ({ path, file }));
     },
+    previewImages(container) {
+      for (const image of container.querySelectorAll('img[src]')) {
+        const upload = uploads.get(image.getAttribute('src'));
+        if (upload) image.srcset = URL.createObjectURL(upload.file);
+      }
+    },
+    clear: () => load(''),
+    load,
   };
 }

@@ -2,7 +2,7 @@ import {
   categoriesFile, noteFile, openRepository, profileFile, readNote, signIn, writeNote,
 } from './repository.js';
 import { session } from './session.js';
-import { defaultThumbnail, imagePath, imageUrl, inputImage, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
+import { defaultThumbnail, imageFromDraft, imagePath, imageToDraft, imageUrl, inputImage, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
 import { startBlocks } from './blocks.js';
 import { startProfileEditor } from './profile.js';
 
@@ -99,6 +99,8 @@ function startWriter(root, { categories, repo, note }) {
   let listRequest;
   let committed = false;
   let busy = false;
+  let initialBody = note?.body ?? '';
+  let bodyImages = [];
   const pendingLabels = new Map();
 
   for (const { id, name } of categories) fields.category.add(new Option(name, id));
@@ -106,23 +108,23 @@ function startWriter(root, { categories, repo, note }) {
     fields.title.value = note.data.title;
     fields.summary.value = note.data.summary;
     fields.category.value = note.data.category;
-    fields.body.value = note.body;
     saveDraft.hidden = true;
     root.querySelector('.meta-fold').hidden = true;
     publish.textContent = '저장';
-    deleteButton.setAttribute('aria-label', '글 삭제');
+    publish.parentElement.hidden = true;
+    deleteButton.before(publish);
   } else {
     fields.category.value = settings.get('category') ?? '';
     try {
       const draft = JSON.parse(localStorage.getItem(draftKey));
       if (draft) {
         for (const [key, field] of Object.entries(fields)) field.value = draft[key] ?? field.value;
+        initialBody = draft.body ?? '';
+        bodyImages = (draft.bodyImages ?? []).map(imageFromDraft);
         chosen = draft.thumbnail || '';
         fallback = draft.fallback || defaultThumbnail;
         if (draft.upload) {
-          const data = draft.upload;
-          const bytes = Uint8Array.from(atob(data.base64), (char) => char.charCodeAt(0));
-          uploaded = { path: data.path, file: new File([bytes], data.name, { type: data.type }) };
+          uploaded = imageFromDraft(draft.upload);
           uploadedUrl = URL.createObjectURL(uploaded.file);
         }
         status.textContent = '이 브라우저에 저장한 초안을 불러왔습니다.';
@@ -200,7 +202,9 @@ function startWriter(root, { categories, repo, note }) {
   });
 
   const outline = root.querySelector('[data-outline]').parentElement;
-  const bodyEditor = startBlocks(root, fields.body, {
+  const bodyEditor = startBlocks(root, initialBody, {
+    images: bodyImages,
+    onImageError: (message) => { status.textContent = message; },
     onOutline(count) {
       outline.hidden = !count;
       outline.parentElement.classList.toggle('article-grid--single', !count);
@@ -326,15 +330,8 @@ function startWriter(root, { categories, repo, note }) {
     setBusy(true);
     try {
       const draft = { ...values(), thumbnail: chosen, fallback };
-      if (uploaded) {
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(uploaded.file);
-        });
-        draft.upload = { path: uploaded.path, name: uploaded.file.name, type: uploaded.file.type, base64: dataUrl.split(',')[1] };
-      }
+      if (uploaded) draft.upload = await imageToDraft(uploaded);
+      draft.bodyImages = await Promise.all(bodyEditor.images().map(imageToDraft));
       localStorage.setItem(draftKey, JSON.stringify(draft));
       status.textContent = '초안을 이 브라우저에 저장했습니다.';
     } catch {
@@ -368,6 +365,7 @@ function startWriter(root, { categories, repo, note }) {
       const id = requestedId && note ? requestedId : (slug || 'note') + '-' + crypto.randomUUID().slice(0, 8);
       const changes = [{ path: noteFile(id), text: writeNote({ data, body }) }];
       if (uploaded) changes.push({ path: 'public/' + uploaded.path, file: uploaded.file });
+      for (const { path, file } of bodyEditor.images()) changes.push({ path: 'public/' + path, file });
       const result = await repo.commit('docs(content): 글 ' + (note ? '수정' : '발행'), changes, [], { allowUnrelatedChanges: Boolean(note) });
       committed = true;
       if (!note) {
@@ -396,9 +394,9 @@ function startWriter(root, { categories, repo, note }) {
     try {
       if (note) {
         status.textContent = 'GitHub에서 글을 삭제하는 중입니다.';
-        const result = await repo.commit('docs(content): 글 삭제', [], [noteFile(requestedId)]);
+        await repo.commit('docs(content): 글 삭제', [], [noteFile(requestedId)], { allowUnrelatedChanges: true });
         committed = true;
-        showCommit(status, result, publicPath('posts/'), '삭제했습니다.');
+        location.assign(publicPath('posts/'));
       } else {
         localStorage.removeItem(draftKey);
         fields.title.value = '';

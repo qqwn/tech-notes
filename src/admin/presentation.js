@@ -22,13 +22,31 @@ export const imagePath = (id) => 'images/thumbnails/' + id + '.webp';
 export const publicPath = (path = '') => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path;
 
 export function inputImage(input) {
-  const file = input.files?.[0];
+  return prepareImage(input.files?.[0]);
+}
+
+export function prepareImage(file) {
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
     'image/gif': 'gif', 'image/avif': 'avif' };
   if (!file) return null;
   const extension = extensions[file.type];
   if (!extension || file.size > 2 * 1024 * 1024) throw new Error('2 MB 이하의 JPG, PNG, WebP, GIF, AVIF 이미지를 선택하세요.');
   return { file, path: 'images/uploads/' + crypto.randomUUID() + '.' + extension };
+}
+
+export async function imageToDraft({ path, file }) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  return { path, name: file.name, type: file.type, base64: dataUrl.split(',')[1] };
+}
+
+export function imageFromDraft({ path, name, type, base64 }) {
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  return { path, file: new File([bytes], name, { type }) };
 }
 
 export function imageUrl(path) {

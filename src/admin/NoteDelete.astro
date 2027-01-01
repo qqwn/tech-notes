@@ -1,0 +1,13 @@
+---
+import './note-actions.css';
+---
+<dialog class="post-delete-dialog" data-delete-dialog aria-labelledby="post-delete-title">
+  <form method="dialog">
+    <h2 id="post-delete-title">글을 삭제할까요?</h2>
+    <p data-delete-detail></p>
+    <div class="note-text-actions">
+      <button class="note-text-action" value="cancel" autofocus>취소</button>
+      <button class="note-text-action" value="delete">삭제</button>
+    </div>
+  </form>
+</dialog>

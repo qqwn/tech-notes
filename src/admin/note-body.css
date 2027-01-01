@@ -39,17 +39,12 @@
 .note-body-editor .writing-block code { padding: .12em .3em; background: var(--wash); border-radius: .25em; }
 .note-body-editor .writing-block mark, .note-body-editor .inline-format mark { background: #ffe49a; }
 .note-body-editor .writing-block img { max-width: 100%; height: auto; }
-.note-body-editor .markdown-source textarea { font: 13px/1.65 ui-monospace, monospace; }
 
 .note-body-editor .tools button, .note-body-editor .slash-menu button {
   font-size: .875rem; cursor: pointer;
 }
-.note-body-editor .writing-block:focus,
-.note-body-editor .markdown-source textarea:focus { outline: none; }
+.note-body-editor .writing-block:focus { outline: none; }
 .note-body-editor .writing-block[data-block="rendered"] { white-space: normal; overflow: auto; }
-.note-body-editor .markdown-source textarea {
-  display: block; width: 100%; resize: vertical; border: 1px solid var(--rule); padding: .75rem;
-}
 @media (pointer: coarse) {
   .note-body-editor .tools button, .note-body-editor .slash-menu button { min-height: 44px; }
 }

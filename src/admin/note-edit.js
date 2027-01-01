@@ -34,7 +34,6 @@ export async function editNote(article, trigger) {
   const summary = article.querySelector('.article-summary');
   const content = article.querySelector('[data-note-content]');
   const editor = article.querySelector('[data-note-body]');
-  const source = editor.querySelector('[data-field="body"]');
   const grid = article.querySelector('.article-grid');
   const readingOutline = article.querySelector('[data-reading-outline]');
   const editingOutline = article.querySelector('[data-outline]');
@@ -42,7 +41,8 @@ export async function editNote(article, trigger) {
   const actions = article.querySelector('[data-note-edit-actions]');
   const status = article.querySelector('[data-note-status]');
   const save = actions.querySelector('[data-note-save]');
-  const cancel = actions.querySelector('[data-note-cancel]');
+  const remove = actions.querySelector('[data-note-delete]');
+  const deleteDialog = article.querySelector('[data-delete-dialog]');
   const originalTitle = title.textContent;
   const originalSummary = summary.textContent;
 
@@ -61,9 +61,9 @@ export async function editNote(article, trigger) {
   article.classList.add('article-is-editing');
 
   if (!editors.has(article)) {
-    source.value = note.body;
-    editors.set(article, startBlocks(article, source, {
+    editors.set(article, startBlocks(article, note.body, {
       title, onOutline: (count) => layoutToc(count > 0),
+      onImageError: (message) => { status.textContent = message; },
     }));
   } else {
     editors.get(article).load(note.body);
@@ -85,7 +85,23 @@ export async function editNote(article, trigger) {
     trigger.focus({ preventScroll: true });
   }
 
-  cancel.onclick = () => { finish(true); status.hidden = true; };
+  remove.onclick = () => {
+    deleteDialog.returnValue = '';
+    deleteDialog.querySelector('[data-delete-detail]').textContent = '배포가 끝나면 공개 블로그에서 이 글이 사라집니다.';
+    deleteDialog.showModal();
+  };
+  deleteDialog.onclose = async () => {
+    if (deleteDialog.returnValue !== 'delete' || remove.disabled) return;
+    save.disabled = remove.disabled = true;
+    status.textContent = 'GitHub에서 글을 삭제하는 중입니다.';
+    try {
+      await repo.commit('docs(content): 글 삭제', [], [path], { allowUnrelatedChanges: true });
+      location.assign(publicPath('posts/'));
+    } catch (error) {
+      status.textContent = error.message;
+      save.disabled = remove.disabled = false;
+    }
+  };
   save.onclick = async () => {
     const nextTitle = title.innerText.replace(/\s*\n\s*/g, ' ').trim();
     const nextSummary = summary.innerText.replace(/\s*\n\s*/g, ' ').trim() || nextTitle;
@@ -96,16 +112,18 @@ export async function editNote(article, trigger) {
       status.hidden = true;
       return;
     }
-    save.disabled = cancel.disabled = true;
+    save.disabled = remove.disabled = true;
     status.textContent = 'GitHub에 저장하는 중입니다.';
     try {
       const updated = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
       const text = writeNote({ data: { ...note.data, title: nextTitle, summary: nextSummary, updated }, body: nextBody });
-      const commit = await repo.commit('docs(content): 글 수정', [{ path, text }], [], { allowUnrelatedChanges: true });
+      const images = body.images().map(({ path, file }) => ({ path: 'public/' + path, file }));
+      const commit = await repo.commit('docs(content): 글 수정', [{ path, text }, ...images], [], { allowUnrelatedChanges: true });
       title.textContent = nextTitle;
       summary.textContent = nextSummary;
       if (nextBody !== note.body || content.dataset.renderedBody !== note.body) {
         content.innerHTML = markdown.render(nextBody);
+        body.previewImages(content);
         content.dataset.renderedBody = nextBody;
         bindCodeCopy(content);
         refreshReadingOutline(content, readingOutline);
@@ -115,7 +133,7 @@ export async function editNote(article, trigger) {
     } catch (error) {
       status.textContent = error.message;
     } finally {
-      save.disabled = cancel.disabled = false;
+      save.disabled = remove.disabled = false;
     }
   };
   title.focus({ preventScroll: true });

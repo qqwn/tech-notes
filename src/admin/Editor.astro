@@ -1,5 +1,6 @@
 ---
 import NoteBody from './NoteBody.astro';
+import NoteDelete from './NoteDelete.astro';
 ---
 <div id="tn-flow-editor" lang="ko" hidden>
 <section class="writer" aria-label="tech-notes 관리">
@@ -24,19 +25,17 @@ import NoteBody from './NoteBody.astro';
           <label class="title"><span class="sr-only">글 제목</span>
             <textarea data-field="title" rows="1" placeholder="제목을 입력하세요" maxlength="120"></textarea>
           </label>
-          <div class="article-edit-actions" role="group" aria-label="글 관리">
-            <button class="manage-action" type="button" data-action="publish">발행</button>
-            <button class="manage-action" type="button" data-return-reader>취소</button>
-            <button class="manage-action" type="button" data-action="source" aria-pressed="false">Markdown 보기</button>
+          <div class="note-text-actions">
+            <button class="note-text-action" type="button" data-action="publish">발행</button>
           </div>
         </div>
         <label class="post-subtitle">
           <span class="sr-only">부제목</span>
           <textarea rows="1" data-field="summary" maxlength="160" placeholder="부제목을 입력하세요"></textarea>
         </label>
-        <div class="post-actions" role="group" aria-label="초안 및 삭제">
-            <button class="post-action" type="button" data-action="save">초안 저장</button>
-            <button class="post-action" type="button" data-action="delete" aria-label="초안 삭제">삭제</button>
+        <div class="note-text-actions" role="group" aria-label="글 관리">
+          <button class="note-text-action" type="button" data-action="save">초안 저장</button>
+          <button class="note-text-action" type="button" data-action="delete">삭제</button>
         </div>
         <p class="post-status" data-status role="status"></p>
         <div class="article-grid article-grid--single">
@@ -46,16 +45,7 @@ import NoteBody from './NoteBody.astro';
           </nav>
           <div class="prose"><NoteBody /></div>
         </div>
-        <dialog class="post-delete-dialog" data-delete-dialog aria-labelledby="post-delete-title">
-          <form method="dialog">
-            <h2 id="post-delete-title">이 초안을 삭제할까요?</h2>
-            <p data-delete-detail></p>
-            <div class="post-actions">
-              <button class="pill" value="cancel" autofocus>취소</button>
-              <button class="pill" value="delete">삭제</button>
-            </div>
-          </form>
-        </dialog>
+        <NoteDelete />
         <details class="meta-fold">
           <summary>글 설정</summary>
           <div class="settings">
