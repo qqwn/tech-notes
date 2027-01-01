@@ -4,12 +4,9 @@ import { getNotes } from '../../lib/blog';
 import { defaultThumbnail } from '../../lib/post-list';
 
 // Link previews do not all accept WebP, so each thumbnail is rendered as a 1200×630 JPEG.
-export const getStaticPaths = (async () => [
-  { params: { id: 'site' }, props: { thumbnail: defaultThumbnail } },
-  ...(await getNotes()).map(({ id, data }) => ({
-    params: { id: 'notes/' + id }, props: { thumbnail: data.thumbnail || defaultThumbnail },
-  })),
-]) satisfies GetStaticPaths;
+export const getStaticPaths = (async () => (await getNotes()).map(({ id, data }) => ({
+  params: { id: 'notes/' + id }, props: { thumbnail: data.thumbnail || defaultThumbnail },
+}))) satisfies GetStaticPaths;
 
 export const GET: APIRoute = async ({ props }) => {
   const path = props.thumbnail.startsWith('https://') ? defaultThumbnail : props.thumbnail.replace(/^\/+/, '');
