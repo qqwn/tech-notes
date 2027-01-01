@@ -13,6 +13,7 @@ const byYear = Object.groupBy(profile.activities, ({ date }) => date.slice(0, 4)
 const years = Object.keys(byYear).sort();
 ---
 <Base title="프로필" section="profile" sidebar={false}>
+  <p data-profile-publish-status role="status" hidden>프로필을 저장했습니다. 배포가 끝나면 새 내용이 자동으로 표시됩니다.</p>
   <div class="page-actions" data-profile-revision={revision}><Profile placement="detail" {solvedAcHandle} {solvedAcTier} /><ManageLink action="profile" /></div>
   {!!years.length && (
     <section class="activity" aria-labelledby="activity-heading">
@@ -36,6 +37,36 @@ const years = Object.keys(byYear).sort();
   )}
 </Base>
 <script>
+  const page = new URL(location.href);
+  const saved = page.searchParams.get('saved');
+  if (saved && /^[a-f0-9]{64}$/.test(saved)) {
+    const revision = document.querySelector<HTMLElement>('[data-profile-revision]');
+    const status = document.querySelector<HTMLElement>('[data-profile-publish-status]');
+    if (revision?.dataset.profileRevision === saved) {
+      page.searchParams.delete('saved');
+      page.searchParams.delete('check');
+      history.replaceState(history.state, '', page);
+    } else if (status) {
+      status.hidden = false;
+      const refreshProfile = async () => {
+        const deadline = Date.now() + 120_000;
+        while (Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          try {
+            page.searchParams.set('check', String(Date.now()));
+            const response = await fetch(page, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+            if (response.ok && (await response.text()).includes('data-profile-revision="' + saved + '"')) {
+              location.replace(page);
+              return;
+            }
+          } catch { /* Retry while Pages is publishing. */ }
+        }
+        status.textContent = '프로필을 저장했습니다. 새 내용은 GitHub Pages 배포 후에 표시됩니다.';
+      };
+      void refreshProfile();
+    }
+  }
+
   const years = document.querySelectorAll<HTMLButtonElement>('[data-year]');
   for (const year of years) year.addEventListener('click', () => {
     for (const button of years) button.setAttribute('aria-pressed', String(button === year));

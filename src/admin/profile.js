@@ -1,25 +1,6 @@
 import { instagramUrl, solvedAcProfileUrl } from '../lib/profile-social.js';
 import { profileFile } from './repository.js';
-import { imageUrl, inputImage, publicPath, showCommit } from './presentation.js';
-
-async function returnToPublishedProfile(data) {
-  const path = publicPath('profile/');
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(data)));
-  const revision = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-  const deadline = Date.now() + 120_000;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(path + '?revision=' + revision + '&check=' + Date.now(), {
-        cache: 'no-store', signal: AbortSignal.timeout(5000),
-      });
-      if (response.ok && (await response.text()).includes('data-profile-revision="' + revision + '"')) {
-        location.assign(path + '?revision=' + revision);
-        return;
-      }
-    } catch { /* The manual link remains available while Pages is deploying. */ }
-    await new Promise((resolve) => setTimeout(resolve, 5000));
-  }
-}
+import { imageUrl, inputImage, publicPath } from './presentation.js';
 
 export function startProfileEditor(root, profile, repo) {
   const form = root.querySelector('.profile-form');
@@ -225,10 +206,11 @@ export function startProfileEditor(root, profile, repo) {
     try {
       const changes = [{ path: profileFile, text: JSON.stringify(data, null, 2) + '\n' }];
       if (uploaded) changes.push({ path: 'public/' + uploaded.path, file: uploaded.file });
-      const result = await repo.commit('docs(content): 공개 프로필 수정', changes);
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(data)));
+      const revision = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      await repo.commit('docs(content): 공개 프로필 수정', changes);
       committed = true;
-      showCommit(status, result, publicPath('profile/'));
-      void returnToPublishedProfile(data);
+      location.assign(publicPath('profile/') + '?saved=' + revision);
     } catch (error) {
       status.textContent = error.message;
       button.disabled = false;
