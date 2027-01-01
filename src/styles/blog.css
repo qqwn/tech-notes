@@ -238,6 +238,10 @@ img { display: block; max-width: 100%; }
 .category-editor-panel :is(strong, p, label, legend) { font-size: .75rem; }
 .category-editor-panel :is(input, select) { min-width: 0; max-width: 100%; }
 .category-editor-panel input[name="category-name"]:focus-visible { outline: none; }
+.category-editor-panel .manage-action { min-height: 2rem; padding-block: .25rem; font-size: .8125rem; line-height: 1.4; }
+@media (pointer: coarse) {
+  .category-editor-panel .manage-action { min-height: 2.75rem; }
+}
 .category-icon-grid { display: flex; flex-wrap: wrap; gap: .25rem; border: 0; padding: 0; margin: 0; }
 .category-icon-grid legend { font-size: .875rem; color: var(--muted); }
 .category-icon-grid label { position: relative; display: inline-grid; place-items: center; flex: 0 0 1.9rem; min-height: 1.9rem; border: 1px solid var(--rule); border-radius: .4rem; color: var(--blue); cursor: pointer; }
