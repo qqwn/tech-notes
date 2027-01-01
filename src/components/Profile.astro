@@ -25,7 +25,7 @@ const links = [
   <div class="profile-copy">
     <Heading class="profile-name">
       {placement === 'detail' ? profile.name : <a href={sitePath('profile/')}>
-        <span>{profile.name}</span>{placement === 'hero' && <span class="profile-name-arrow"><Icon name="arrow-up-right" /></span>}
+        <span>{profile.name}</span><span class="profile-name-arrow"><Icon name="arrow-up-right" /></span>
       </a>}
     </Heading>
     {placement === 'detail' && role && <p class="profile-role">{role}</p>}

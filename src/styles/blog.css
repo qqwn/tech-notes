@@ -97,18 +97,18 @@ img { display: block; max-width: 100%; }
 .profile-link-arrow { display: inline-flex; opacity: 0; }
 .profile-link-arrow .icon { width: .75rem; height: .75rem; flex-basis: .75rem; }
 .profile-links a:is(:hover, :focus-visible) .profile-link-arrow { opacity: 1; }
-.profile--hero .profile-name a { position: relative; isolation: isolate; }
-.profile--hero .profile-name a::before {
+:is(.profile--hero, .profile--sidebar) .profile-name a { position: relative; isolation: isolate; }
+:is(.profile--hero, .profile--sidebar) .profile-name a::before {
   content: ''; position: absolute; z-index: -1; inset: .12em -.24em -.02em; opacity: 0;
   border-radius: .32em; background: radial-gradient(ellipse at 45% 75%, #c3ddff, transparent 75%); filter: blur(.22em);
 }
-.profile--hero .profile-name a:is(:hover, :focus-visible) { text-decoration: none; }
-.profile--hero .profile-name a:is(:hover, :focus-visible)::before { opacity: .9; }
-.profile--hero .profile-name a:is(:hover, :focus-visible) > span:first-child {
+:is(.profile--hero, .profile--sidebar) .profile-name a:is(:hover, :focus-visible) { text-decoration: none; }
+:is(.profile--hero, .profile--sidebar) .profile-name a:is(:hover, :focus-visible)::before { opacity: .9; }
+:is(.profile--hero, .profile--sidebar) .profile-name a:is(:hover, :focus-visible) > span:first-child {
   color: transparent; background-image: var(--profile-name-gradient, linear-gradient(108deg, #184ca7, #3679d0 60%, #5948ab)); background-clip: text;
 }
 .profile-name-arrow { position: absolute; inset-inline-start: calc(100% + .22em); inset-block-start: .16em; opacity: 0; color: var(--blue); }
-.profile--hero .profile-name a:is(:hover, :focus-visible) .profile-name-arrow { opacity: 1; }
+:is(.profile--hero, .profile--sidebar) .profile-name a:is(:hover, :focus-visible) .profile-name-arrow { opacity: 1; }
 .profile--sidebar { --avatar-size: 3.75rem; gap: .45rem .65rem; padding: 0 0 1.15rem .25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--rule); }
 .profile--sidebar .profile-name { font-size: 1rem; letter-spacing: -.035em; }
 .profile--sidebar .profile-links { margin-top: .15rem; gap: 0 .15rem; }
@@ -121,7 +121,8 @@ img { display: block; max-width: 100%; }
 .recent, .home-posts { margin-top: clamp(2.5rem, 6vw, 4.375rem); }
 .home-posts .section-heading { margin-bottom: .85rem; }
 .home-sidebar-profile { display: grid; grid-template-rows: 0fr; opacity: 0; }
-.home-sidebar-profile > div { min-height: 0; overflow: clip; }
+/* The inset leaves room for the name to rise on hover without being clipped. */
+.home-sidebar-profile > div { min-height: 0; margin: -.625rem -.625rem 0; padding: .625rem .625rem 0; overflow: clip; }
 [data-profile-docked] .home-sidebar-profile { grid-template-rows: 1fr; opacity: 1; }
 [data-profile-docked] [data-home-profile] { opacity: 0; }
 @media (min-width: 619px) {
@@ -365,18 +366,18 @@ img { display: block; max-width: 100%; }
   .profile-links a:is(:hover, :focus-visible) { translate: 0 -2px; }
   .profile-link-arrow { transition: opacity 180ms ease, translate 220ms ease-out; translate: -3px 3px; }
   .profile-links a:is(:hover, :focus-visible) .profile-link-arrow { translate: 0; }
-  .profile--hero .profile-name a { transition: transform 310ms cubic-bezier(.2, .7, .25, 1); }
-  .profile--hero .profile-name a:is(:hover, :focus-visible) { transform: translateY(-4px) scale(1.035); }
-  .profile--hero .profile-name a > span:first-child {
+  :is(.profile--hero, .profile--sidebar) .profile-name a { transition: transform 310ms cubic-bezier(.2, .7, .25, 1); }
+  :is(.profile--hero, .profile--sidebar) .profile-name a:is(:hover, :focus-visible) { transform: translateY(-4px) scale(1.035); }
+  :is(.profile--hero, .profile--sidebar) .profile-name a > span:first-child {
     --profile-name-gradient: linear-gradient(108deg, var(--ink) 0% 34%, #184ca7 46%, #3679d0 60%, #5948ab 90%);
     color: transparent; background-image: var(--profile-name-gradient);
     background-size: 300% 100%; background-position: 0% 50%; background-clip: text;
     transition: background-position 530ms cubic-bezier(.2, .7, .25, 1);
   }
-  .profile--hero .profile-name a:is(:hover, :focus-visible) > span:first-child { background-position: 96% 50%; }
-  .profile--hero .profile-name a::before { transition: opacity 260ms ease; }
+  :is(.profile--hero, .profile--sidebar) .profile-name a:is(:hover, :focus-visible) > span:first-child { background-position: 96% 50%; }
+  :is(.profile--hero, .profile--sidebar) .profile-name a::before { transition: opacity 260ms ease; }
   .profile-name-arrow { translate: -5px 5px; transition: translate 240ms ease-out, opacity 180ms ease; }
-  .profile--hero .profile-name a:is(:hover, :focus-visible) .profile-name-arrow { translate: 0; }
+  :is(.profile--hero, .profile--sidebar) .profile-name a:is(:hover, :focus-visible) .profile-name-arrow { translate: 0; }
 
   [data-page-entry] > .sidebar,
   [data-page-entry] main > :is([data-home-profile], .breadcrumb, .page-actions, .category-preview, .activity, .empty-state, .pagination),
