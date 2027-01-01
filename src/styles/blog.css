@@ -50,7 +50,7 @@ img { display: block; max-width: 100%; }
 [data-category-menu-ready] .header-category-trigger { display: inline-flex; }
 .header-category-trigger .icon { width: .75rem; height: .75rem; flex-basis: .75rem; }
 .header-category-trigger[aria-expanded="true"] .icon { rotate: 180deg; }
-.header-category-trigger:is(:hover, :focus-visible, [aria-expanded="true"], [aria-current]) { color: var(--blue); }
+.header-category-trigger:is(:hover, :focus-visible) { color: var(--blue); }
 .header-category-menu {
   position: absolute; inset: 100% 0 auto; visibility: hidden; clip-path: inset(0 0 100% 0);
   background: #fff; border-bottom: 1px solid var(--rule);
