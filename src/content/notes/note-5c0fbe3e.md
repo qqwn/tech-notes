@@ -1,6 +1,6 @@
 ---
 title: 토크나이저
-summary: 토큰화
+summary: LLM 학습의 출발점. 토크나이저와 토큰화에 대한 기록
 category: category-b215ed8a-74c
 published: "2027-01-01"
 draft: false
