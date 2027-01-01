@@ -1,10 +1,11 @@
 ---
-title: "GitHub Pages로 정적 블로그 배포하기"
-summary: "Markdown이 공개 페이지가 되기까지의 빌드와 배포 흐름을 정리합니다."
+title: .GitHub Pages로 정적 블로그 배포하기
+summary: Markdown이 공개 페이지가 되기까지의 빌드와 배포 흐름을 정리합니다.
 category: dev
 published: "2026-11-14"
 thumbnail: images/thumbnails/deployment.webp
 example: true
+updated: "2027-01-01"
 ---
 
 ## 빌드
