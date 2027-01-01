@@ -1,7 +1,7 @@
 import {
   categoriesFile, noteFile, openRepository, profileFile, readNote, signIn, writeNote,
 } from './repository.js';
-import { session, signOut } from './session.js';
+import { session } from './session.js';
 import { defaultThumbnail, imagePath, imageUrl, inputImage, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
 import { startBlocks } from './blocks.js';
 import { startProfileEditor } from './profile.js';
@@ -45,7 +45,6 @@ export function startEditor() {
         panel.hidden = panel.dataset.adminPanel !== (isProfile ? 'profile' : 'article');
       }
       root.querySelector('[data-return-reader]').onclick = () => location.assign(returnPath);
-      root.querySelector('[data-sign-out]').onclick = () => { signOut(); location.assign(publicPath()); };
       if (isProfile) startProfileEditor(root, profile, repo);
       else startWriter(root, { categories, profile, repo, note });
       login.hidden = true;
