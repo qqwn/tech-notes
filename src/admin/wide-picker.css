@@ -1,0 +1,37 @@
+.wide-picker { position: relative; width: min(100%, 10.875rem); }
+.wide-picker--compact { width: max-content; max-width: 100%; }
+.wide-picker .wide-picker-trigger {
+  display: flex; align-items: center; gap: .45rem; justify-content: space-between; width: 100%;
+  padding: .2rem .5rem; min-height: 1.875rem; border: 1px solid var(--rule); border-radius: .375rem;
+  background: #fff; color: var(--blue); cursor: pointer; font-size: .75rem; font-weight: 680;
+}
+.wide-picker .wide-picker-trigger::after {
+  content: ''; width: .44rem; height: .44rem; flex: 0 0 .44rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: translateY(-.125rem) rotate(45deg);
+}
+.wide-picker .wide-picker-trigger[aria-expanded="true"]::after { transform: translateY(.125rem) rotate(225deg); }
+.wide-picker:not(.wide-picker--compact) .wide-picker-trigger:is(:hover,[aria-expanded="true"]) { border-color: #a7bcdf; }
+.wide-picker--compact .wide-picker-trigger {
+  width: max-content; min-height: 1.5rem; padding: 0 .125rem 0 0; border: 0; border-radius: 0;
+  background: transparent; font-size: .8125rem; font-weight: 580;
+}
+.wide-picker--compact .wide-picker-trigger:hover span { text-decoration: underline; text-underline-offset: .25em; }
+.wide-picker-list {
+  position: absolute; top: calc(100% + .3rem); right: 0; z-index: 6; width: min(15.75rem, calc(100vw - 2.5rem));
+  display: grid; gap: .125rem; padding: .375rem; border: 1px solid var(--rule); border-radius: .55rem;
+  background: #fff; box-shadow: 0 .6rem 1.6rem #17191d26;
+}
+.wide-picker--compact .wide-picker-list { left: 0; right: auto; width: min(10.875rem, calc(100vw - 2.5rem)); }
+.wide-picker-list > p { padding: .1875rem .5rem .25rem; color: var(--muted); font-size: .6875rem; font-weight: 650; }
+.wide-picker-list > button {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+  min-height: 1.625rem; padding: .125rem .5rem; border: 0; border-radius: .3125rem;
+  background: transparent; text-align: start; color: var(--ink); cursor: pointer; font-size: .75rem;
+}
+.wide-picker-list > button:hover { background: var(--wash); }
+.wide-picker-list > button[aria-pressed="true"] { color: var(--blue); background: var(--selected); font-weight: 680; }
+.wide-picker-list > button[aria-pressed="false"] .wide-picker-check { visibility: hidden; }
+@media (pointer: coarse) {
+  .wide-picker .wide-picker-trigger, .wide-picker-list > button { min-height: 2.75rem; }
+}

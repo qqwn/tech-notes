@@ -17,10 +17,10 @@ import NoteDelete from './NoteDelete.astro';
     </div>
     <div class="admin-post" data-admin-panel="article">
       <div class="post-editor">
-        <label class="entry-category">
-          <span class="sr-only">카테고리</span>
-          <span class="category-control"><select data-field="category" required><option value="">카테고리 선택</option></select></span>
-        </label>
+        <div class="entry-category">
+          <select data-field="category" hidden><option value="">카테고리 선택</option></select>
+          <div data-category-picker></div>
+        </div>
         <div class="title-line">
           <label class="title"><span class="sr-only">글 제목</span>
             <textarea data-field="title" rows="1" placeholder="제목을 입력하세요" maxlength="120"></textarea>

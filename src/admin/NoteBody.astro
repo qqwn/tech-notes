@@ -1,31 +1,25 @@
 ---
 import './note-body.css';
+import './wide-picker.css';
 const { id = 'post-body', hidden = false } = Astro.props;
-const menuId = id + '-format-options';
 ---
 <div class="note-body-editor" data-note-body {hidden}>
-  <div class="tools" role="group" aria-label="블록 서식">
-    <button type="button" data-block-type="paragraph">본문</button>
-    <button type="button" data-block-type="h1">제목 1</button>
-    <button type="button" data-block-type="h2">제목 2</button>
-    <button type="button" data-block-type="h3">제목 3</button>
-    <button type="button" data-block-type="bullet">목록</button>
-    <button type="button" data-block-type="code">코드 블록</button>
-    <button type="button" data-body-image-add>사진 추가</button>
-    <input type="file" data-body-image accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
-    <span class="inline-format">
-      <button type="button" data-inline-toggle aria-label="글자 서식" aria-controls={menuId} aria-expanded="false">⋮</button>
-      <span id={menuId} data-inline-options class="format-menu" role="group" aria-label="선택한 글자 서식" hidden>
-        <button type="button" data-mark="bold"><b aria-hidden="true">B</b>굵게</button>
-        <button type="button" data-mark="italic"><i aria-hidden="true">I</i>기울임</button>
-        <button type="button" data-mark="strikeThrough"><s aria-hidden="true">S</s>취소선</button>
-        <button type="button" data-mark="mark"><mark aria-hidden="true">A</mark>하이라이트</button>
-        <button type="button" data-mark="code"><code aria-hidden="true">&#96;x&#96;</code>인라인 코드</button>
-      </span>
-    </span>
-  </div>
   <div class="block-editor">
     <div class="body-editor" data-blocks aria-label="글 본문"></div>
     <div class="format-menu slash-menu" data-commands role="group" aria-label="블록 명령" hidden></div>
+    <div id={id + '-format-options'} class="format-menu block-format" data-block-menu role="group" aria-label="블록 서식" hidden>
+      <p>블록 유형</p>
+      <div class="block-format-types" data-block-types></div>
+      <div class="block-format-types">
+        <button type="button" data-mark="bold">굵게</button>
+        <button type="button" data-mark="italic">기울임</button>
+        <button type="button" data-mark="strikeThrough">취소선</button>
+        <button type="button" data-mark="code">인라인 코드</button>
+      </div>
+      <p>글자색</p>
+      <div class="block-swatches" data-colors="ink"></div>
+      <p>배경색</p>
+      <div class="block-swatches" data-colors="bg"></div>
+    </div>
   </div>
 </div>

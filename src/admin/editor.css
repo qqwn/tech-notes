@@ -175,20 +175,12 @@
 #tn-flow-editor .post-editor { min-width: 0; }
 #tn-flow-editor .title-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .65rem; margin-block: 4px .5rem; }
 #tn-flow-editor .title-line .title { flex: 1 0 min(100%, 12rem); }
-#tn-flow-editor .category-control { position: relative; display: inline-flex; max-width: 100%; color: var(--blue); }
-#tn-flow-editor .category-control select {
-  display: block; width: auto; max-width: 100%; min-height: 30px; appearance: none;
-  border: 0; border-radius: 999px; padding: 5px 25px 5px 11px;
-  color: inherit; background: var(--tint); font-size: 12px; font-weight: 650; line-height: 20px;
-}
-#tn-flow-editor .category-control::after {
-  content: ""; position: absolute; inset-inline-end: 11px; inset-block-start: 50%;
-  width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0;
-  transform: translateY(-68%) rotate(45deg); pointer-events: none;
-}
-@media (pointer: coarse) {
-  #tn-flow-editor .category-control select { min-height: 44px; font-size: 16px; }
-}
+#tn-flow-editor .entry-category { min-height: 1.5rem; }
+#tn-flow-editor .wide-picker .wide-picker-trigger { color: var(--blue); font-size: .75rem; }
+#tn-flow-editor .wide-picker--compact .wide-picker-trigger { font-size: .8125rem; }
+#tn-flow-editor .wide-picker-list > button { font-size: .75rem; }
+#tn-flow-editor .wide-picker-list > button[aria-pressed="true"] { color: var(--blue); }
+
 #tn-flow-editor .post-status { min-height: 1.4em; color: var(--muted); font-size: 12px; }
 #tn-flow-editor .list-preview { padding-block: 8px; border-block: 1px solid var(--line); }
 #tn-flow-editor .post-subtitle textarea {

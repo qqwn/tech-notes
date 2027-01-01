@@ -1,7 +1,9 @@
 import MarkdownIt from 'markdown-it';
+import { installNoteColors } from './note-colors.js';
 import thumbnailGroups from '../data/thumbnails.json';
 
 export const markdown = new MarkdownIt({ linkify: true });
+installNoteColors(markdown);
 markdown.inline.ruler.before('emphasis', 'highlight', (state, silent) => {
   const start = state.pos;
   if (!state.src.startsWith('==', start)) return false;

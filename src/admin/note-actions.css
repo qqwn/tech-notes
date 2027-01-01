@@ -3,11 +3,13 @@
 }
 .note-text-actions .note-text-action,
 #tn-flow-editor .note-text-actions .note-text-action {
-  border: 0; background: none; border-radius: .35rem; color: var(--ink);
+  border: 0; background: none; border-radius: .35rem; color: var(--blue);
   font-size: .8125rem; font-weight: 600; line-height: 1.4;
   min-height: 2rem; padding: .25rem .35rem; cursor: pointer;
 }
-.note-text-actions .note-text-action:hover:not(:disabled) { background: var(--wash); }
+.note-text-actions .note-text-action:is(:hover,:focus-visible):not(:disabled) { text-decoration: underline; text-underline-offset: .26em; }
+.note-text-actions .note-text-action:is([data-action="delete"], [data-note-delete], [value="delete"]),
+#tn-flow-editor .note-text-actions .note-text-action:is([data-action="delete"], [value="delete"]) { color: #a6343b; }
 .note-text-actions .note-text-action:disabled { opacity: .55; cursor: default; }
 .post-delete-dialog {
   width: min(22rem, calc(100% - 2rem)); padding: 1.125rem;

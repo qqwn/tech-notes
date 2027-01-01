@@ -4,6 +4,7 @@ import {
 import { session } from './session.js';
 import { defaultThumbnail, imageFromDraft, imagePath, imageToDraft, imageUrl, inputImage, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
 import { startBlocks } from './blocks.js';
+import { createWidePicker } from './wide-picker.js';
 import { startProfileEditor } from './profile.js';
 
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
@@ -133,6 +134,15 @@ function startWriter(root, { categories, repo, note }) {
       status.textContent = '저장한 초안을 불러오지 못했습니다.';
     }
   }
+
+  const categoryPicker = createWidePicker(root.querySelector('[data-category-picker]'), {
+    label: '카테고리', options: Array.from(fields.category.options, ({ value, text }) => ({ key: value, label: text })),
+    value: fields.category.value, compact: true,
+    onChange(value) {
+      fields.category.value = value;
+      fields.category.dispatchEvent(new Event('input'));
+    },
+  });
 
   function updateThumbnail() {
     thumbnail.src = uploadedUrl || imageUrl(chosen || fallback);
@@ -403,6 +413,7 @@ function startWriter(root, { categories, repo, note }) {
         resizeTitle();
         fields.summary.value = '';
         fields.category.value = settings.get('category') ?? '';
+        categoryPicker.refresh(fields.category.value);
         bodyEditor.clear();
         fallback = defaultThumbnail;
         setThumbnail('');

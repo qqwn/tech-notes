@@ -1,6 +1,8 @@
 import { markdown, prepareImage, publicPath } from './presentation.js';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
+import { noteColorClasses, palettes } from './note-colors.js';
+import { createWidePicker } from './wide-picker.js';
 
 const types = {
   paragraph: ['본문', 'text'],
@@ -19,8 +21,27 @@ const types = {
 const converter = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fenced', bulletListMarker: '-' });
 converter.use(gfm);
 converter.addRule('noteHighlight', { filter: 'mark', replacement: (text) => '==' + text + '==' });
+converter.addRule('noteColors', {
+  filter: (node) => node.nodeName === 'SPAN' && noteColorClasses(node).some((name) => name !== 'note-color-block'),
+  replacement: (text, node) => colorSpan(text, node),
+});
 const shortcuts = { '#': 'h1', '##': 'h2', '###': 'h3', '-': 'bullet', '1.': 'ordered', '>': 'quote' };
 const tick = String.fromCharCode(96);
+const languages = [
+  ['python', 'Python'], ['javascript', 'JavaScript'], ['bash', 'Bash'], ['sql', 'SQL'],
+  ['c', 'C'], ['cpp', 'C++'], ['java', 'Java'], ['', 'Plain text'],
+].map(([key, label]) => ({ key, label }));
+const aliases = { py: 'python', js: 'javascript', sh: 'bash', shell: 'bash', 'c++': 'cpp', text: '' };
+
+function codeLanguage(block) {
+  const value = block.dataset.language?.trim().split(/\s+/)[0] || '';
+  return Object.hasOwn(aliases, value) ? aliases[value] : value;
+}
+
+function colorSpan(text, node) {
+  const classes = noteColorClasses(node);
+  return classes.some((name) => name !== 'note-color-block') ? '<span class="' + classes.join(' ') + '">' + text + '</span>' : text;
+}
 
 function codeSpan(value) {
   const fence = tick.repeat(1 + Math.max(0, ...(value.match(/`+/g) || []).map((run) => run.length)));
@@ -38,6 +59,7 @@ function inline(node) {
     before + delimiter + content + delimiter + after);
   if (node.nodeName === 'IMG') return '![' + node.alt.replace(/[\\[\]]/g, '\\$&') + '](' + destination(node, 'src') + ')';
   if (node.nodeName === 'A') return '[' + children + '](' + destination(node, 'href') + ')';
+  if (node.nodeName === 'SPAN') return colorSpan(children, node);
   if (node.nodeName === 'DIV' || node.nodeName === 'P') return '\n' + children;
   return children;
 }
@@ -139,16 +161,14 @@ export function startBlocks(root, initialBody, {
   const commands = root.querySelector('[data-commands]');
   const blockEditor = commands.parentElement;
   const outline = root.querySelector('[data-outline]');
-  const imageButton = root.querySelector('[data-body-image-add]');
-  const imageInput = root.querySelector('[data-body-image]');
-  const inlineToggle = root.querySelector('[data-inline-toggle]');
-  const inlineMenu = root.querySelector('[data-inline-options]');
+  const menu = root.querySelector('[data-block-menu]');
   const originals = new WeakMap();
   const uploads = new Map();
   let source = initialBody;
   let baseline = '';
   let active;
   let selection;
+  let menuBlock;
   let commandIndex = 0;
   let commandBlock;
 
@@ -157,21 +177,109 @@ export function startBlocks(root, initialBody, {
     window.getSelection().collapse(block, block.childNodes.length);
   }
 
+  const blocks = () => [...area.querySelectorAll(':scope > .editor-row > .block-content > [data-block]')];
+  const row = (block) => block.closest('.editor-row');
+  const blockIn = (entry) => entry?.querySelector('[data-block]');
+  const lastBlock = () => blockIn(area.lastElementChild);
+
+  function refreshCode(block) {
+    const preview = row(block).querySelector('.code-preview');
+    const source = block.innerText;
+    const lang = codeLanguage(block);
+    preview.textContent = source + '\u200b';
+    if (!languages.some(({ key }) => key && key === lang)) return;
+    void import('./code-highlight.js').then(({ codeTokens }) => codeTokens(source, lang)).then((lines) => {
+      if (!lines || !preview.isConnected || block.innerText !== source || codeLanguage(block) !== lang) return;
+      const fragment = document.createDocumentFragment();
+      lines.forEach((line, index) => {
+        if (index) fragment.append('\n');
+        for (const token of line) {
+          const span = document.createElement('span');
+          span.style.color = token.color || '';
+          span.textContent = token.content;
+          fragment.append(span);
+        }
+      });
+      fragment.append('\u200b');
+      preview.replaceChildren(fragment);
+    }).catch(() => { /* Plain code stays visible if highlighting cannot load. */ });
+  }
+
+  function configureRow(block) {
+    const entry = row(block);
+    entry.querySelector('.code-header')?.remove();
+    entry.querySelector('.code-preview')?.remove();
+    entry.querySelector('.code-exit')?.remove();
+    const handle = entry.querySelector('.block-handle');
+    handle.setAttribute('aria-label', types[block.dataset.block][0] + ' 블록 메뉴');
+    entry.classList.toggle('editor-row--code', block.dataset.block === 'code');
+    if (block.dataset.block !== 'code') return;
+
+    const header = document.createElement('div');
+    header.className = 'code-header';
+    const title = document.createElement('span');
+    title.textContent = '코드 블록';
+    const choice = document.createElement('div');
+    header.append(title, choice);
+    const value = codeLanguage(block);
+    const options = languages.some(({ key }) => key === value) ? languages : [...languages, { key: value, label: value }];
+    createWidePicker(choice, {
+      label: '언어', options, value,
+      onChange(next) { block.dataset.language = next; refreshCode(block); },
+    });
+    entry.insertBefore(header, block.parentElement);
+    const preview = document.createElement('pre');
+    preview.className = 'code-preview';
+    preview.setAttribute('aria-hidden', 'true');
+    block.before(preview);
+    const hint = document.createElement('div');
+    hint.className = 'code-exit';
+    const keys = document.createElement('kbd');
+    keys.textContent = 'Shift + Enter';
+    hint.append(keys, '다음 본문');
+    entry.append(hint);
+  }
+
+  function wrap(block) {
+    const entry = document.createElement('div');
+    entry.className = 'editor-row';
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = 'block-handle';
+    handle.textContent = '⠿';
+    handle.setAttribute('aria-controls', menu.id);
+    handle.setAttribute('aria-expanded', 'false');
+    const content = document.createElement('div');
+    content.className = 'block-content';
+    content.append(block);
+    entry.append(handle, content);
+    configureRow(block);
+    return entry;
+  }
+
+  function addAfter(block, next = newBlock()) {
+    row(block).after(wrap(next));
+    focus(next);
+    updateOutline();
+    return next;
+  }
+
+  const blockSignature = (block) => [block.dataset.block, block.dataset.language || '', block.innerHTML].join(':');
   function signature() {
-    return [...area.querySelectorAll(':scope > [data-block]')].map((block) => block.dataset.block + ':' + block.innerHTML).join('\u0000');
+    return blocks().map(blockSignature).join('\u0000');
   }
 
   function serialize() {
     if (signature() === baseline) return source;
-    return [...area.querySelectorAll(':scope > [data-block]')].map((block) => {
+    return blocks().map((block) => {
       const original = originals.get(block);
-      if (original?.html === block.innerHTML && original.type === block.dataset.block) return original.source;
+      if (original?.signature === blockSignature(block)) return original.source;
       return writeBlock(block);
     }).filter((part) => part.trim()).join('\n\n');
   }
 
   function updateOutline() {
-    const headings = [...area.querySelectorAll(':scope > [data-block]')].flatMap((block) => {
+    const headings = blocks().flatMap((block) => {
       if (/^h[1-3]$/.test(block.dataset.block) && block.textContent.trim()) {
         return [{ level: Number(block.dataset.block[1]), title: block.textContent, block }];
       }
@@ -194,18 +302,20 @@ export function startBlocks(root, initialBody, {
   }
 
   function reload() {
+    showMenu();
     area.replaceChildren();
     for (const [block, original] of readBlocks(source)) {
       for (const image of block.querySelectorAll('img[src]')) {
         const upload = uploads.get(image.getAttribute('src'));
         if (upload) image.srcset = upload.previewUrl;
       }
-      originals.set(block, { html: block.innerHTML, type: block.dataset.block, source: original });
-      area.append(block);
+      originals.set(block, { signature: blockSignature(block), source: original });
+      area.append(wrap(block));
+      if (block.dataset.block === 'code') refreshCode(block);
     }
-    area.append(newBlock());
+    area.append(wrap(newBlock()));
     baseline = signature();
-    active = area.firstElementChild;
+    active = blockIn(area.firstElementChild);
     closeCommands();
     updateOutline();
   }
@@ -225,11 +335,11 @@ export function startBlocks(root, initialBody, {
     try {
       const prepared = [...files].map(prepareImage);
       if (!prepared.length) return;
-      let block = active?.isConnected ? active : area.lastElementChild;
+      let block = active?.isConnected ? active : lastBlock();
       for (const upload of prepared) {
         if (block.dataset.block !== 'paragraph' || block.textContent.trim() || block.querySelector('img')) {
           const next = newBlock();
-          block.after(next);
+          row(block).after(wrap(next));
           block = next;
         }
         const image = document.createElement('img');
@@ -239,21 +349,14 @@ export function startBlocks(root, initialBody, {
         image.alt = upload.file.name.replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim() || '사진';
         block.replaceChildren(image);
       }
-      const next = block.nextElementSibling || newBlock();
-      if (!next.isConnected) block.after(next);
-      focus(next);
+      const next = blockIn(row(block).nextElementSibling);
+      if (next) focus(next);
+      else addAfter(block);
       closeCommands();
     } catch (error) {
       onImageError?.(error.message);
     }
   }
-
-  imageButton.onmousedown = (event) => event.preventDefault();
-  imageButton.onclick = () => imageInput.click();
-  imageInput.onchange = () => {
-    insertImages(imageInput.files);
-    imageInput.value = '';
-  };
 
   function closeCommands() {
     commands.hidden = true;
@@ -270,14 +373,18 @@ export function startBlocks(root, initialBody, {
 
   function changeType(type, clear = false) {
     closeCommands();
-    const block = active?.isConnected ? active : area.lastElementChild;
+    const block = active?.isConnected ? active : lastBlock();
+    showMenu();
     if (clear || type === 'divider') block.replaceChildren();
     if (type === 'code' || type === 'raw') block.textContent = block.innerText;
+    else if (block.dataset.block === 'code') block.textContent = block.innerText;
     typeBlock(block, type);
+    configureRow(block);
+    if (type === 'code') refreshCode(block);
     if (type === 'divider') {
-      const next = block.nextElementSibling?.closest('[data-block]') || newBlock();
-      if (!next.isConnected) block.after(next);
-      focus(next);
+      const next = blockIn(row(block).nextElementSibling);
+      if (next) focus(next);
+      else addAfter(block);
     } else focus(block);
     closeCommands();
     updateOutline();
@@ -331,12 +438,17 @@ export function startBlocks(root, initialBody, {
   area.addEventListener('compositionend', (event) => updateInput(event.target));
 
   function updateInput(block) {
+    if (block.dataset.block === 'code') {
+      refreshCode(block);
+      return;
+    }
     const shortcut = block.dataset.block === 'paragraph' && /^(#{1,3})[ \t]+([^\r\n]*)$|^(##)([^#\s][^\r\n]*)$/.exec(block.textContent);
     if (shortcut) {
       active = block;
       block.textContent = shortcut[2] ?? shortcut[4];
       changeType(shortcuts[shortcut[1] ?? shortcut[3]]);
     }
+    if (block.contentEditable === 'true') inlineCode(block);
     updateCommands(block);
     updateOutline();
   }
@@ -356,7 +468,10 @@ export function startBlocks(root, initialBody, {
     if (!block) return;
     const type = block.dataset.block;
     const range = window.getSelection();
-    if (!commands.hidden && ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) {
+    if (type === 'code' && event.shiftKey && event.key === 'Enter') {
+      event.preventDefault();
+      addAfter(block);
+    } else if (!commands.hidden && ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) {
       event.preventDefault();
       if (event.key === 'Escape') closeCommands();
       else if (event.key === 'Enter') commands.children[commandIndex].click();
@@ -378,79 +493,151 @@ export function startBlocks(root, initialBody, {
         rest.setEnd(block, block.childNodes.length);
         next.append(rest.extractContents());
       }
-      block.after(next);
-      focus(next);
-      updateOutline();
+      addAfter(block, next);
     } else if (event.key === 'Backspace' && range.isCollapsed && (type === 'divider' || !block.textContent)) {
       event.preventDefault();
-      const previous = block.previousElementSibling?.closest('[data-block]');
-      if (previous) { block.remove(); focus(previous); }
+      const previous = blockIn(row(block).previousElementSibling);
+      if (previous) { row(block).remove(); focus(previous); }
       else changeType('paragraph', true);
       updateOutline();
     }
   });
 
-  for (const button of root.querySelectorAll('[data-block-type]')) {
-    button.onmousedown = (event) => event.preventDefault();
-    button.onclick = () => changeType(button.dataset.blockType);
+  function inlineCode(block) {
+    const caret = window.getSelection();
+    const node = caret.anchorNode;
+    if (!caret.isCollapsed || node?.nodeType !== Node.TEXT_NODE || !block.contains(node) || node.parentElement.closest('code')) return;
+    const before = node.data.slice(0, caret.anchorOffset);
+    const pair = /(?:^|[^\\`])`([^`\n]+)`$/.exec(before);
+    if (!pair) return;
+    const code = document.createElement('code');
+    code.textContent = pair[1];
+    const range = document.createRange();
+    range.setStart(node, before.length - pair[1].length - 2);
+    range.setEnd(node, before.length);
+    range.deleteContents();
+    range.insertNode(code);
+    const after = document.createTextNode(' ');
+    code.after(after);
+    caret.collapse(after, 1);
   }
 
-  function showInline(open) {
-    inlineMenu.hidden = !open;
-    inlineToggle.setAttribute('aria-expanded', String(open));
-  }
-
-  document.addEventListener('selectionchange', () => {
-    const current = window.getSelection();
-    const block = current.anchorNode?.parentElement?.closest('[data-block]');
-    if (block && area.contains(block)) {
-      selection = current.isCollapsed || !block.contains(current.focusNode) || block.contentEditable !== 'true'
-        ? null : current.getRangeAt(0).cloneRange();
+  function showMenu(block) {
+    if (menuBlock) row(menuBlock)?.querySelector('.block-handle')?.setAttribute('aria-expanded', 'false');
+    menuBlock = block;
+    menu.hidden = !block;
+    if (!block) return;
+    const entry = row(block);
+    entry.querySelector('.block-handle').setAttribute('aria-expanded', 'true');
+    menu.style.setProperty('--menu-top', entry.getBoundingClientRect().top - blockEditor.getBoundingClientRect().top + 'px');
+    for (const button of menu.querySelectorAll('[data-block-type]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.blockType === block.dataset.block));
     }
+    for (const button of menu.querySelectorAll('[data-mark], [data-color]')) {
+      button.disabled = block.contentEditable !== 'true';
+    }
+  }
+
+  for (const [type, [label]] of Object.entries(types)) {
+    if (['raw', 'rendered'].includes(type)) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.blockType = type;
+    button.textContent = label;
+    menu.querySelector('[data-block-types]').append(button);
+  }
+
+  function formatColor(block, type, color) {
+    const range = selection?.commonAncestorContainer && block.contains(selection.commonAncestorContainer) ? selection : null;
+    let span = range ? document.createElement('span') : block.firstElementChild;
+    if (!range && !(block.childNodes.length === 1 && span?.classList.contains('note-color-block'))) {
+      span = document.createElement('span');
+      span.className = 'note-color-block';
+      span.append(...block.childNodes);
+      block.append(span);
+    }
+    span.classList.remove(...palettes[type].map(([key]) => 'note-' + type + '-' + key));
+    if (color !== 'default' || range) span.classList.add('note-' + type + '-' + color);
+    if (range) {
+      span.append(range.extractContents());
+      range.insertNode(span);
+    }
+  }
+
+  for (const [type, colors] of Object.entries(palettes)) {
+    for (const [key, name] of colors) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.color = key;
+      button.dataset.palette = type;
+      button.textContent = key === 'default' ? '∅' : 'A';
+      button.title = name;
+      button.setAttribute('aria-label', (type === 'ink' ? '글자색 ' : '배경색 ') + name);
+      if (key !== 'default') button.classList.add('note-' + type + '-' + key);
+      menu.querySelector('[data-colors="' + type + '"]').append(button);
+    }
+  }
+
+  area.addEventListener('mousedown', (event) => {
+    if (event.target.closest('.block-handle')) event.preventDefault();
   });
-  inlineToggle.onmousedown = (event) => event.preventDefault();
-  inlineToggle.onclick = (event) => {
-    showInline(inlineMenu.hidden);
-    if (!inlineMenu.hidden && event.detail === 0) inlineMenu.querySelector('button').focus();
-  };
-  for (const button of inlineMenu.querySelectorAll('[data-mark]')) {
-    button.onmousedown = (event) => event.preventDefault();
-    button.onclick = () => {
-      showInline(false);
-      if (!selection || !area.contains(selection.commonAncestorContainer)) return;
-      const range = selection;
+  area.addEventListener('click', (event) => {
+    const handle = event.target.closest('.block-handle');
+    if (!handle) return;
+    const block = blockIn(handle.closest('.editor-row'));
+    const current = window.getSelection();
+    selection = !current.isCollapsed && current.rangeCount && block.contains(current.getRangeAt(0).commonAncestorContainer)
+      ? current.getRangeAt(0).cloneRange() : null;
+    active = block;
+    closeCommands();
+    showMenu(menuBlock === block ? undefined : block);
+    if (menuBlock && event.detail === 0) menu.querySelector('button').focus();
+  });
+  menu.addEventListener('mousedown', (event) => { if (event.target.closest('button')) event.preventDefault(); });
+  menu.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    const block = menuBlock;
+    if (!button || !block) return;
+    if (button.dataset.blockType) { active = block; changeType(button.dataset.blockType); return; }
+    if (button.dataset.palette) formatColor(block, button.dataset.palette, button.dataset.color);
+    else if (button.dataset.mark) {
+      const range = selection?.commonAncestorContainer && block.contains(selection.commonAncestorContainer)
+        ? selection : document.createRange();
+      if (range !== selection) range.selectNodeContents(block);
       const mark = button.dataset.mark;
-      if (mark === 'mark' || mark === 'code') {
-        const existing = range.startContainer.parentElement.closest(mark);
-        if (existing?.contains(range.endContainer)) {
-          existing.replaceWith(...existing.childNodes);
-        } else {
-          const span = document.createElement(mark);
-          span.append(range.extractContents());
-          range.insertNode(span);
-          range.selectNodeContents(span);
-        }
+      if (mark === 'code') {
+        const inline = document.createElement('code');
+        inline.textContent = range.toString();
+        range.deleteContents();
+        range.insertNode(inline);
       } else {
+        block.focus();
         const current = window.getSelection();
         current.removeAllRanges();
         current.addRange(range);
         document.execCommand(mark);
       }
-      updateOutline();
-    };
-  }
+    }
+    showMenu();
+    focus(block);
+    updateOutline();
+  });
   document.addEventListener('pointerdown', (event) => {
-    if (!event.target.closest('.inline-format')) showInline(false);
+    if (!menu.contains(event.target) && !event.target.closest('.block-handle')) showMenu();
     if (!blockEditor.contains(event.target)) closeCommands();
   });
-  inlineMenu.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') { showInline(false); inlineToggle.focus(); }
+  menu.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      const handle = row(menuBlock).querySelector('.block-handle');
+      showMenu();
+      handle.focus();
+    }
   });
 
   title?.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.isComposing || !area.getClientRects().length) return;
     event.preventDefault();
-    focus(area.firstElementChild);
+    focus(blockIn(area.firstElementChild));
   });
 
   function load(value) {

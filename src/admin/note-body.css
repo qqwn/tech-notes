@@ -1,13 +1,7 @@
-.note-body-editor .tools { display: flex; flex-wrap: wrap; gap: 2px; }
-.note-body-editor .tools button { min-width: 28px; height: 28px; background: transparent; border: 0; border-radius: 7px; padding: 1px 5px; white-space: nowrap; }
-.note-body-editor .tools button:hover { background: var(--selected); color: var(--blue); }
-.note-body-editor .tools { margin-bottom: 8px; }
-.note-body-editor .inline-format { position: relative; }
 .note-body-editor .format-menu {
   display: grid; z-index: 2; padding: 4px; border: 1px solid var(--rule);
   border-radius: 8px; background: #fff; box-shadow: 0 4px 16px #19191914;
 }
-.note-body-editor .inline-format .format-menu { position: absolute; inset-block-start: 100%; inset-inline-end: 0; width: max-content; }
 .note-body-editor .format-menu button { display: flex; align-items: center; gap: .5rem; text-align: start; padding-inline: 6px; }
 .note-body-editor .format-menu button > :first-child { width: 1.7rem; text-align: center; }
 .note-body-editor .block-editor { position: relative; }
@@ -33,18 +27,78 @@
 .note-body-editor .writing-block[data-block="divider"]:focus::before { border-color: var(--blue); }
 .note-body-editor .writing-block:is([data-block="bullet"], [data-block="ordered"]) { display: list-item; margin-inline-start: 1.35rem; }
 .note-body-editor .writing-block[data-block="ordered"] { list-style: decimal; }
-.note-body-editor .writing-block:is([data-block="code"], [data-block="raw"]) {
+.note-body-editor .writing-block[data-block="raw"] {
   padding: .5rem .75rem; border-radius: 7px; background: #22272e; color: #e6edf3; font: .875rem/1.65 ui-monospace, monospace;
 }
 .note-body-editor .writing-block code { padding: .12em .3em; background: var(--wash); border-radius: .25em; }
-.note-body-editor .writing-block mark, .note-body-editor .inline-format mark { background: #ffe49a; }
+.note-body-editor .writing-block mark { background: #ffe49a; }
 .note-body-editor .writing-block img { max-width: 100%; height: auto; }
 
-.note-body-editor .tools button, .note-body-editor .slash-menu button {
+.note-body-editor .slash-menu button {
   font-size: .875rem; cursor: pointer;
 }
 .note-body-editor .writing-block:focus { outline: none; }
 .note-body-editor .writing-block[data-block="rendered"] { white-space: normal; overflow: auto; }
 @media (pointer: coarse) {
-  .note-body-editor .tools button, .note-body-editor .slash-menu button { min-height: 44px; }
+  .note-body-editor .slash-menu button { min-height: 44px; }
+}
+
+.note-body-editor .editor-row { position: relative; }
+.note-body-editor .block-handle {
+  position: absolute; z-index: 2; top: 0; left: -1.65rem; width: 1.5rem; min-height: 1.625rem; padding: 0;
+  opacity: 0; border: 0; border-radius: .35rem; color: var(--muted); background: transparent; cursor: pointer;
+}
+.note-body-editor .editor-row:hover .block-handle,
+.note-body-editor .block-handle:is(:focus-visible,[aria-expanded="true"]) { opacity: 1; }
+.note-body-editor .block-handle:is(:hover,[aria-expanded="true"]) { color: var(--blue); background: var(--selected); }
+.note-body-editor .block-format {
+  position: absolute; inset-block-start: var(--menu-top); inset-inline-end: calc(100% + .3rem);
+  width: min(13.75rem, calc(100vw - 2.5rem)); padding: .5rem; z-index: 7;
+}
+.note-body-editor .block-format p { font-size: .6875rem; color: var(--muted); padding: .125rem .25rem; }
+.note-body-editor .block-format-types { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .125rem; margin-bottom: .25rem; }
+.note-body-editor .block-format button {
+  min-height: 1.625rem; padding: .125rem .3125rem; border: 0; border-radius: .3rem;
+  background: transparent; font-size: .75rem; color: var(--ink); cursor: pointer;
+}
+.note-body-editor .block-format button:is(:hover,[aria-pressed="true"]) { background: var(--selected); color: var(--blue); }
+.note-body-editor .block-format button:disabled { opacity: .4; cursor: default; }
+.note-body-editor .block-swatches { display: flex; gap: .25rem; padding: .125rem .25rem; }
+.note-body-editor .block-swatches button {
+  width: 1.5rem; justify-content: center; border: 1px solid var(--rule); font-weight: 650;
+  color: var(--note-ink, var(--ink)); background: var(--note-bg, transparent);
+}
+.note-body-editor .editor-row--code { margin-block: .65rem; border: 1px solid var(--rule); border-radius: .55rem; background: #f3f6fb; }
+.note-body-editor .code-header {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  padding: .375rem .5rem .375rem .75rem; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: .6875rem;
+}
+.note-body-editor .code-exit {
+  display: flex; justify-content: flex-end; gap: .3125rem; padding: 0 .625rem .4375rem;
+  color: var(--muted); font-size: .6875rem;
+}
+.note-body-editor .code-exit kbd { color: var(--blue); font: inherit; font-weight: 650; }
+.note-body-editor .block-content { position: relative; min-width: 0; }
+.note-body-editor .code-preview,
+.note-body-editor .writing-block[data-block="code"] {
+  margin: 0; padding: .65rem .75rem; min-height: 3rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: .8125rem/1.65 ui-monospace, monospace; font-variant-ligatures: none; tab-size: 4;
+}
+.note-body-editor .code-preview {
+  position: absolute; inset: 0; pointer-events: none; background: transparent; color: var(--ink); border: 0; overflow: clip;
+}
+.note-body-editor .writing-block[data-block="code"] { position: relative; color: transparent; caret-color: var(--ink); }
+.note-body-editor .writing-block[data-block="code"] ::selection,
+.note-body-editor .writing-block[data-block="code"]::selection { background: #a7bcdf6b; color: transparent; }
+@media (max-width: 840px) {
+  .note-body-editor .block-format { inset-inline-end: auto; inset-inline-start: 0; inset-block-start: calc(var(--menu-top) + 1.625rem); }
+}
+@media (max-width: 618px) {
+  .note-body-editor .block-handle { left: -1rem; width: .95rem; padding: 0; }
+}
+@media (hover: none) {
+  .note-body-editor .editor-row:focus-within .block-handle { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .note-body-editor .block-format button { min-height: 2rem; }
 }
