@@ -35,7 +35,7 @@
 .note-body-editor .writing-block img { max-width: 100%; height: auto; }
 
 .note-body-editor .slash-menu button {
-  font-size: .875rem; cursor: pointer;
+  font-size: .75rem; color: var(--ink); cursor: pointer;
 }
 .note-body-editor .writing-block:focus { outline: none; }
 .note-body-editor .writing-block[data-block="rendered"] { white-space: normal; overflow: auto; }

@@ -22,7 +22,7 @@
     #tn-flow-editor .writer *, #tn-flow-editor .writer *::before { box-sizing: border-box; }
     #tn-flow-editor [hidden] { display: none !important; }
     #tn-flow-editor :is(h1,h2,h3,p,ol,ul,figure) { margin: 0; }
-    #tn-flow-editor .writer :where(button,input,select,textarea) { font: inherit; color: inherit; }
+    #tn-flow-editor .writer :where(:is(button,input,select,textarea):not(.note-body-editor *)) { font: inherit; color: inherit; }
     #tn-flow-editor .writer button { cursor: pointer; }
     #tn-flow-editor .writer :is(button,input,select,textarea,summary,label):focus-visible,
     #tn-flow-editor .upload:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
