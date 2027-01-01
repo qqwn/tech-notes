@@ -3,6 +3,7 @@ import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import { noteColorClasses, palettes } from './note-colors.js';
 import { createWidePicker } from './wide-picker.js';
+import { breakLine, shiftLines } from './code-indent.js';
 
 const types = {
   paragraph: ['본문', 'text'],
@@ -471,6 +472,10 @@ export function startBlocks(root, initialBody, {
     if (type === 'code' && event.shiftKey && event.key === 'Enter') {
       event.preventDefault();
       addAfter(block);
+    } else if (type === 'code' && ['Enter', 'Tab'].includes(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      if (event.key === 'Enter') breakLine(block, codeLanguage(block));
+      else shiftLines(block, event.shiftKey);
     } else if (!commands.hidden && ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(event.key)) {
       event.preventDefault();
       if (event.key === 'Escape') closeCommands();
