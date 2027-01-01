@@ -39,6 +39,8 @@ function read(block) {
   };
 }
 
+export const codeText = (block) => read(block).text;
+
 function selectionIn(block) {
   const code = read(block);
   const range = window.getSelection().getRangeAt(0);

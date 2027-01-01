@@ -3,7 +3,7 @@ import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import { noteColorClasses, palettes } from './note-colors.js';
 import { createWidePicker } from './wide-picker.js';
-import { breakLine, shiftLines } from './code-indent.js';
+import { breakLine, codeText, shiftLines } from './code-indent.js';
 import { caretAtEdge, placeCaret } from './block-caret.js';
 import { startBlockSelection } from './block-selection.js';
 
@@ -142,7 +142,7 @@ function writeBlock(block) {
   if (type === 'raw') return block.innerText;
   if (type === 'rendered') return converter.turndown(block);
   if (type === 'code') {
-    const content = block.innerText;
+    const content = codeText(block);
     const fence = tick.repeat(1 + Math.max(2, ...(content.match(/`+/g) || []).map((run) => run.length)));
     return fence + (block.dataset.language || '') + '\n' + content + '\n' + fence;
   }
@@ -188,12 +188,12 @@ export function startBlocks(root, initialBody, {
 
   function refreshCode(block) {
     const preview = row(block).querySelector('.code-preview');
-    const source = block.innerText;
+    const source = codeText(block);
     const lang = codeLanguage(block);
     preview.textContent = source + '\u200b';
     if (!languages.some(({ key }) => key && key === lang)) return;
     void import('./code-highlight.js').then(({ codeTokens }) => codeTokens(source, lang)).then((lines) => {
-      if (!lines || !preview.isConnected || block.innerText !== source || codeLanguage(block) !== lang) return;
+      if (!lines || !preview.isConnected || codeText(block) !== source || codeLanguage(block) !== lang) return;
       const fragment = document.createDocumentFragment();
       lines.forEach((line, index) => {
         if (index) fragment.append('\n');
