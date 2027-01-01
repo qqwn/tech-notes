@@ -273,3 +273,15 @@ img { display: block; max-width: 100%; }
 .prose .note-color-block { display: block; border-radius: .25rem; }
 .prose .note-ink-default { color: var(--ink); }
 .prose .note-bg-default { background: #fff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.manage-action, .note-text-action, [data-save-profile]):not(:disabled) { position: relative; transition: transform .16s ease-out; }
+  @media (hover: hover) {
+    :is(.manage-action, .note-text-action, [data-save-profile]):hover:not(:disabled) { transform: translateY(-2px); }
+    /* Keeps the pointer over the button while it is raised. */
+    :is(.manage-action, .note-text-action, [data-save-profile]):hover:not(:disabled)::after {
+      content: ''; position: absolute; inset: 100% 0 auto; height: 3px;
+    }
+  }
+  :is(.manage-action, .note-text-action, [data-save-profile]):active:not(:disabled) { transform: scale(.96); }
+}
