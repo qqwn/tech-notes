@@ -4,7 +4,8 @@ summary: 토큰화
 category: category-b215ed8a-74c
 published: "2027-01-01"
 draft: false
-thumbnail: images/thumbnails/default-quiet-note.webp
+thumbnail: images/thumbnails/machine-learning.webp
+updated: "2027-01-02"
 ---
 
 ## 토큰화
