@@ -118,11 +118,60 @@ export function startBlockSelection({ area, blockIn, createRow, write, focus, on
     frame = requestAnimationFrame(scroll);
   }
 
+  const dropLine = document.createElement('div');
+  dropLine.className = 'drop-line';
+
+  function press(event, handle) {
+    const entry = handle.closest('.editor-row');
+    const picked = entry.classList.contains(selectedClass) ? selected() : [entry];
+    if (picked.length === 1) clear();
+    if (event.button) return;
+    let moving = false;
+    let before;
+    track(event, {
+      move({ clientX, clientY }) {
+        if (!moving && Math.hypot(clientX - event.clientX, clientY - event.clientY) < 5) return false;
+        if (!moving) {
+          moving = true;
+          onStart();
+          for (const item of picked) item.classList.add('is-moving');
+          area.after(dropLine);
+        }
+        const all = rows();
+        before = all.find((item) => {
+          const box = item.getBoundingClientRect();
+          return clientY < box.top + box.height / 2;
+        });
+        const edge = before ? before.getBoundingClientRect().top : all.at(-1).getBoundingClientRect().bottom;
+        dropLine.style.top = edge - area.parentElement.getBoundingClientRect().top + 'px';
+        return true;
+      },
+      end(cancelled) {
+        if (!moving) return;
+        dropLine.remove();
+        for (const item of picked) item.classList.remove('is-moving');
+        // The click that follows a drag must not open the block menu.
+        const stop = (click) => { click.preventDefault(); click.stopImmediatePropagation(); };
+        window.addEventListener('click', stop, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener('click', stop, { capture: true }));
+        if (cancelled) return;
+        while (picked.includes(before)) before = before.nextElementSibling ?? undefined;
+        if ((picked.at(-1).nextElementSibling ?? undefined) !== before) {
+          change(() => { for (const item of picked) area.insertBefore(item, before ?? null); }, picked);
+        }
+        clear();
+        select(picked[0], picked.at(-1));
+      },
+    });
+  }
+
   area.tabIndex = -1;
   document.addEventListener('pointerdown', (event) => {
     if (!area.contains(event.target)) clear();
   });
   area.addEventListener('pointerdown', (event) => {
+    const handle = event.target.closest('.block-handle');
+    if (handle) { press(event, handle); return; }
     clear();
     const start = event.target.closest('.editor-row');
     if (!start || event.button || event.pointerType !== 'mouse' || event.target.closest('button, .code-header')) return;

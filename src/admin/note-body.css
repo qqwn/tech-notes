@@ -46,7 +46,7 @@
 .note-body-editor .editor-row { position: relative; }
 .note-body-editor .block-handle {
   position: absolute; z-index: 2; top: 0; left: -1.65rem; width: 1.5rem; min-height: 1.625rem; padding: 0;
-  opacity: 0; border: 0; border-radius: .35rem; color: var(--muted); background: transparent; cursor: pointer;
+  opacity: 0; border: 0; border-radius: .35rem; color: var(--muted); background: transparent; cursor: grab; touch-action: none;
 }
 .note-body-editor .editor-row:hover .block-handle,
 .note-body-editor .block-handle:is(:focus-visible,[aria-expanded="true"]) { opacity: 1; }
@@ -79,6 +79,11 @@
 }
 .note-body-editor .code-exit kbd { color: var(--blue); font: inherit; font-weight: 650; }
 .note-body-editor .block-content { position: relative; min-width: 0; }
+.note-body-editor .editor-row.is-moving { opacity: .4; }
+.note-body-editor .drop-line {
+  position: absolute; z-index: 3; inset-inline: 0; height: 2px; margin-top: -1px;
+  border-radius: 1px; background: var(--blue); pointer-events: none;
+}
 .note-body-editor .body-editor:is(:focus, :focus-visible) { outline: none; }
 .note-body-editor .editor-row.is-selected::after {
   content: ''; position: absolute; inset: 0 -.25rem; border-radius: .25rem; background: #2458ad24; pointer-events: none;
