@@ -23,9 +23,18 @@ const previous = categoryNotes[index - 1];
 const next = categoryNotes[index + 1];
 ---
 <Base title={data.title} description={data.summary} currentCategory={category.id} headerWrite>
-  <article>
+  <article data-note-id={note.id} data-published-body={note.body}>
     <nav class="breadcrumb" aria-label="현재 위치"><a href={categoryPath(category.id)}>{category.name}</a></nav>
-    <div class="page-actions"><h1 class="page-title article-title">{data.title}</h1><ManageLink action="edit" note={note.id} /></div>
+    <div class="page-actions">
+      <h1 class="page-title article-title">{data.title}</h1>
+      <ManageLink action="edit" note={note.id} />
+      <div class="article-edit-actions" data-note-edit-actions hidden>
+        <button type="button" class="manage-action" data-note-save>저장</button>
+        <button type="button" class="manage-action" data-note-cancel>취소</button>
+        <a class="manage-action" data-note-settings>글 설정</a>
+      </div>
+    </div>
+    <p class="article-edit-status" data-note-status role="status" hidden></p>
     <p class="article-summary">{data.summary}</p>
     <div class="article-meta post-meta">
       <time datetime={data.published}>{formatDate(data.published)}</time>
@@ -54,6 +63,9 @@ const next = categoryNotes[index + 1];
   </article>
 </Base>
 <script>
+  import { bindNoteEditing } from '../../admin/note-edit-entry.js';
+  bindNoteEditing();
+
   for (const block of document.querySelectorAll('pre.astro-code')) {
     const code = block.querySelector('code');
     if (!code || !navigator.clipboard) continue;

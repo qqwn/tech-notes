@@ -8,6 +8,6 @@ const params = new URLSearchParams({ action, from: Astro.url.pathname });
 if (category) params.set('category', category);
 if (note) params.set('note', note);
 ---
-<a href={sitePath('admin/') + '?' + params} class:list={['manage-action', extra]} data-owner hidden>
+<a href={sitePath('admin/') + '?' + params} class:list={['manage-action', extra]} data-owner data-note-edit={action === 'edit' ? '' : undefined} hidden>
   <Icon name={action === 'write' ? 'square-pen' : 'pencil'} />{labels[action as keyof typeof labels]}
 </a>
