@@ -1,4 +1,5 @@
-import { defaultThumbnail, imageFromDraft, imagePath, imageToDraft, imageUrl, inputImage, publicPath, thumbnailGroupsByName } from './presentation.js';
+import { imageFromDraft, imagePath, imageToDraft, imageUrl, inputImage, publicPath, thumbnailGroupsByName } from './presentation.js';
+import { defaultThumbnail, formatDate, PAGE_SIZE } from '../lib/post-list';
 
 const defaultPaths = new Set(thumbnailGroupsByName['default-thumbnail'].map(({ id }) => imagePath(id)));
 
@@ -6,6 +7,7 @@ const defaultPaths = new Set(thumbnailGroupsByName['default-thumbnail'].map(({ i
 export function startNoteSettings(root, { current, onError }) {
   const preview = root.querySelector('[data-display-preview]');
   const listPreview = root.querySelector('[data-list-preview]');
+  const cardTemplate = root.querySelector('[data-list-card-template]');
   const thumbnail = root.querySelector('[data-thumbnail]');
   const fileInput = root.querySelector('[data-image-input]');
   const labels = new Map();
@@ -85,30 +87,30 @@ export function startNoteSettings(root, { current, onError }) {
     } catch (error) { onError(error.message); }
   });
 
-  function listRow(post) {
-    const li = document.createElement('li');
-    const row = document.createElement('div');
-    row.className = 'post-row';
-    const artwork = document.createElement('span');
-    artwork.className = 'thumbnail';
-    const image = new Image();
-    image.alt = '';
-    image.src = imageUrl(post.thumbnail);
-    artwork.append(image);
-    const copy = document.createElement('span');
-    const title = document.createElement('strong');
-    title.className = 'post-title';
-    title.textContent = post.title || '제목 없는 글';
-    const summary = document.createElement('span');
-    summary.className = 'post-summary';
+  function listCard(post, categories) {
+    const item = cardTemplate.content.firstElementChild.cloneNode(true);
+    const card = item.querySelector('.post-card');
+    const artwork = item.querySelector('.thumbnail');
+    const image = artwork.querySelector('img');
+    const illustration = post.thumbnail ? undefined : post.illustration;
+    const thumbnailPath = post.thumbnail || defaultThumbnail;
+    card.dataset.category = post.category;
+    card.toggleAttribute('data-default-cover', !illustration && thumbnailPath === defaultThumbnail);
+    artwork.className = 'thumbnail thumbnail--' + (post.thumbnail ? 'photo' : illustration ?? 'default');
+    artwork.querySelector('.thumbnail-art').hidden = !illustration;
+    image.hidden = Boolean(illustration);
+    if (!illustration) image.src = imageUrl(thumbnailPath);
+
+    item.querySelector('.post-category').textContent = categories.find(({ id }) => id === post.category)?.name || '미분류';
+    item.querySelector('.post-title').textContent = post.title || '제목 없는 글';
+    const summary = item.querySelector('.post-summary');
     summary.textContent = post.summary;
-    const date = document.createElement('span');
-    date.className = 'post-meta';
-    date.textContent = post.published;
-    copy.append(title, summary, date);
-    row.append(artwork, copy);
-    li.append(row);
-    return li;
+    summary.hidden = !post.summary || post.summary.trim() === post.title.trim();
+    const date = item.querySelector('time');
+    date.dateTime = post.published;
+    date.textContent = formatDate(post.published) + '.';
+    item.querySelector('.post-example').hidden = !post.example;
+    return item;
   }
 
   async function renderPreview(view) {
@@ -132,7 +134,8 @@ export function startNoteSettings(root, { current, onError }) {
       return;
     }
     const list = document.createElement('ul');
-    list.className = 'post-list';
+    list.className = 'post-list post-list--cards';
+    list.setAttribute('role', 'list');
     listPreview.append(list);
     try {
       listRequest ??= fetch(publicPath('note-list.json')).then((response) => {
@@ -142,11 +145,12 @@ export function startNoteSettings(root, { current, onError }) {
       const posts = await listRequest;
       if (!list.isConnected) return;
       const entries = posts.filter((post) => post.id !== id && (view === 'all' || post.category === draft.category));
-      entries.push({ ...draft, id, thumbnail: uploadedUrl || value() });
+      const published = posts.find((post) => post.id === id);
+      entries.push({ ...draft, id, thumbnail: uploadedUrl || value(), example: published?.example });
       entries.sort((a, b) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id));
       const index = entries.findIndex((entry) => entry.id === id);
-      const start = Math.floor(index / 8) * 8;
-      list.append(...entries.slice(start, start + 8).map(listRow));
+      const start = Math.floor(index / PAGE_SIZE) * PAGE_SIZE;
+      list.append(...entries.slice(start, start + PAGE_SIZE).map((post) => listCard(post, categories)));
     } catch (error) {
       if (!list.isConnected) return;
       list.remove();

@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import categories from '../data/categories.json';
 
-export const PAGE_SIZE = 8;
+export { formatDate, PAGE_SIZE } from './post-list';
 
 export function sitePath(path = '') {
   return import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path;
@@ -26,5 +26,3 @@ export async function getNotes() {
     right.data.published.localeCompare(left.data.published) || left.id.localeCompare(right.id)
   );
 }
-
-export const formatDate = (date: string) => date.replaceAll('-', '. ');

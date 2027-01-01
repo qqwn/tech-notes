@@ -81,8 +81,8 @@ img { display: block; max-width: 100%; }
 .section-heading h2 a { display: inline-flex; align-items: center; gap: .5rem; }
 .section-heading h2 .icon { color: var(--muted); }
 .text-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--blue); font-size: .875rem; font-weight: 600; white-space: nowrap; }
-.post-list > li { border-top: 1px solid var(--rule); }
-.post-list > li:last-child { border-bottom: 1px solid var(--rule); }
+.post-list:not(.post-list--cards) > li { border-top: 1px solid var(--rule); }
+.post-list:not(.post-list--cards) > li:last-child { border-bottom: 1px solid var(--rule); }
 .post-row { display: grid; grid-template-columns: clamp(5rem, 14vw, 8rem) minmax(0, 1fr); align-items: center; gap: clamp(.75rem, 3vw, 1.35rem); padding-block: 1rem; }
 .post-row:hover { text-decoration: none; }
 .post-row:hover .post-title { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; }

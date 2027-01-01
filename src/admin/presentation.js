@@ -1,6 +1,7 @@
 import MarkdownIt from 'markdown-it';
 import { installNoteColors } from './note-colors.js';
 import thumbnailGroups from '../data/thumbnails.json';
+import { defaultThumbnail } from '../lib/post-list';
 
 export const markdown = new MarkdownIt({ linkify: true });
 installNoteColors(markdown);
@@ -18,7 +19,6 @@ markdown.inline.ruler.before('emphasis', 'highlight', (state, silent) => {
   state.pos = end + 2;
   return true;
 });
-export const defaultThumbnail = 'images/thumbnails/default-quiet-note.webp';
 export const thumbnailGroupsByName = thumbnailGroups;
 export const imagePath = (id) => 'images/thumbnails/' + id + '.webp';
 export const publicPath = (path = '') => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path;

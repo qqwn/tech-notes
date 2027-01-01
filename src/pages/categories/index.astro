@@ -16,7 +16,7 @@ const notes = await getNotes();
         <h2><a href={categoryPath(id)}><Icon name={icon} />{name}</a></h2>
         <a class="text-link" href={categoryPath(id)} aria-label={name + ' 글 전체 보기'}>전체 보기</a>
       </div>
-      <PostList notes={notes.filter(({ data }) => data.category === id).slice(0, 3)} />
+      <PostList notes={notes.filter(({ data }) => data.category === id).slice(0, 4)} cards />
     </section>
   ))}
 </Base>

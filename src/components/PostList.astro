@@ -1,35 +1,20 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate, notePath, thumbnailPath } from '../lib/blog';
+import { getCategory, notePath } from '../lib/blog';
+import PostListItem from './PostListItem.astro';
 
 interface Props {
   notes: CollectionEntry<'notes'>[];
+  cards?: boolean;
 }
-const { notes } = Astro.props;
-const defaultThumbnail = 'images/thumbnails/default-quiet-note.webp';
+const { notes, cards = false } = Astro.props;
 ---
 {notes.length ? (
-  <ul class="post-list">
-    {notes.map(({ id, data }) => (
-      <li>
-        <a class="post-row" href={notePath(id)}>
-          <span class:list={['thumbnail', data.thumbnail ? 'thumbnail--photo' : 'thumbnail--' + (data.illustration ?? 'default')]} aria-hidden="true">
-            {data.thumbnail || !data.illustration ? (
-              <img width="128" height="76" src={thumbnailPath(data.thumbnail || defaultThumbnail)} alt="" loading="lazy" />
-            ) : (
-              <span class="thumbnail-art"><i></i><i></i><i></i><i></i></span>
-            )}
-          </span>
-          <span class="post-copy">
-            <span class="post-title">{data.title}</span>
-            <span class="post-summary">{data.summary}</span>
-            <span class="post-meta">
-              <time datetime={data.published}>{formatDate(data.published)}</time>
-              {data.example && <span>예시 글</span>}
-            </span>
-          </span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  <div class:list={{ 'post-card-layout': cards }}>
+    <ul class:list={['post-list', { 'post-list--cards': cards }]} role="list">
+      {notes.map(({ id, data }) => (
+        <PostListItem post={data} href={notePath(id)} card={cards} categoryName={cards ? getCategory(data.category).name : undefined} />
+      ))}
+    </ul>
+  </div>
 ) : <p class="empty-state">아직 게시된 글이 없습니다.</p>}

@@ -14,6 +14,6 @@ const { page } = Astro.props;
 ---
 <Base title="전체 글" section="posts">
   <div class="page-actions"><h1 class="page-title">전체 글</h1><ManageLink /></div>
-  <PostList notes={page.data} />
+  <PostList notes={page.data} cards />
   <Pagination page={page} path="posts/" />
 </Base>

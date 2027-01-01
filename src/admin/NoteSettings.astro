@@ -1,5 +1,6 @@
 ---
 import './note-settings.css';
+import PostListItem from '../components/PostListItem.astro';
 const { hidden = false } = Astro.props;
 ---
 <details class="meta-fold note-settings" data-note-settings {hidden}>
@@ -24,7 +25,8 @@ const { hidden = false } = Astro.props;
           <button class="pill" type="button" data-preview-mode="all" aria-pressed="true">전체 글</button>
           <button class="pill" type="button" data-preview-mode="category" aria-pressed="false">카테고리 목록</button>
         </div>
-        <div data-list-preview></div>
+        <div class="post-card-layout" data-list-preview></div>
+        <template data-list-card-template><PostListItem card /></template>
       </section>
     </section>
   </div>
