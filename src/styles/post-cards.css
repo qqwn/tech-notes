@@ -40,6 +40,17 @@ a.post-card:hover, a.post-card:focus-visible {
 
 a.post-card:is(:hover, :focus-visible) .post-title { color: var(--blue); }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.post-card {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+  }
+
+  .post-list--cards > li:hover > a.post-card {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgb(31 52 84 / 10%);
+  }
+}
+
 .post-card .thumbnail {
   aspect-ratio: 16 / 9;
   border: 0;
