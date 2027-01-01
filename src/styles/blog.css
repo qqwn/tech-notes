@@ -35,6 +35,11 @@ img { display: block; max-width: 100%; }
 .header-management { border-inline-start: 1px solid var(--rule); padding-inline-start: .55rem; }
 .header-sign-out { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .header-sign-out:hover { text-decoration: underline; text-underline-offset: .26em; }
+.category-nav-group > .header-sign-out:not([hidden]) + a { position: relative; padding-inline-start: .55rem; }
+.category-nav-group > .header-sign-out:not([hidden]) + a::before {
+  content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 50%;
+  width: 1px; height: 1.15rem; background: var(--rule); transform: translateY(-50%);
+}
 .wordmark { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-size: 1.25rem; font-weight: 750; letter-spacing: -.037em; white-space: nowrap; }
 .wordmark img { width: 2rem; height: 2rem; }
 .wordmark:hover { text-decoration: none; color: var(--blue); }
