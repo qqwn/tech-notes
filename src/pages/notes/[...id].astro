@@ -25,7 +25,7 @@ const index = categoryNotes.findIndex(({ id }) => id === note.id);
 const previous = categoryNotes[index - 1];
 const next = categoryNotes[index + 1];
 ---
-<Base title={data.title} description={data.summary} currentCategory={category.id} headerWrite>
+<Base title={data.title} description={data.summary} currentCategory={category.id} headerWrite article shareImage={'og/notes/' + note.id + '.jpg'}>
   <article data-note-id={note.id}>
     <nav class="breadcrumb" aria-label="현재 위치"><a href={categoryPath(category.id)}>{category.name}</a></nav>
     <div class="page-actions">
