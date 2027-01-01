@@ -31,7 +31,6 @@
 
 a.post-card:hover, a.post-card:focus-visible {
   border-color: color-mix(in srgb, var(--blue) 38%, var(--rule));
-  text-decoration: none;
 }
 
 a.post-card:is(:hover, :focus-visible) .post-title { color: var(--blue); }
