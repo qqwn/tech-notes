@@ -5,6 +5,7 @@ import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
 import NoteBody from '../../admin/NoteBody.astro';
 import NoteDelete from '../../admin/NoteDelete.astro';
+import NoteSettings from '../../admin/NoteSettings.astro';
 import { categoryPath, formatDate, getCategory, getNotes, notePath } from '../../lib/blog';
 
 export const getStaticPaths = (async () => {
@@ -58,6 +59,7 @@ const next = categoryNotes[index + 1];
         <NoteBody id="inline-note" hidden />
       </div>
     </div>
+    <NoteSettings hidden />
     {(previous || next) && (
       <nav class="article-navigation" aria-label="같은 카테고리의 글">
         {previous && <a href={notePath(previous.id)}><span>이전 글</span><strong>{previous.data.title}</strong></a>}

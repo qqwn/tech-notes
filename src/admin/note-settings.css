@@ -1,0 +1,49 @@
+.note-settings {
+  --line: #e3e6ea;
+  --thumbnail-paper: #faf0dc;
+  --tint: color-mix(in srgb, var(--blue) 9%, white);
+}
+.note-settings :where(button) { color: inherit; cursor: pointer; }
+.note-settings .upload:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
+.note-settings .pill { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 35px; padding: 4px 12px; border: 1px solid transparent; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 590; white-space: nowrap; }
+.note-settings .pill:hover, .note-settings .pill[aria-pressed="true"] { background: var(--tint); color: var(--blue); }
+.note-settings h2 { font-size: 17px; line-height: 1.45; letter-spacing: -.027em; }
+.note-settings .field { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.note-settings .upload { position: relative; width: fit-content; min-height: 35px; padding: 6px 8px; border-radius: 9px; background: var(--wash); font-size: 12px; cursor: pointer; }
+.note-settings .upload:hover { background: var(--tint); color: var(--blue); }
+.note-settings .upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.note-settings .settings { display: grid; gap: 13px; }
+.note-settings .settings textarea { min-height: 67px; resize: vertical; }
+.note-settings { margin-top: 12px; border-top: 1px solid var(--line); }
+.note-settings > summary { min-height: 43px; padding-block: 10px; font-weight: 630; cursor: pointer; }
+.note-settings > summary::marker { color: var(--blue); }
+.note-settings .settings { padding: 3px 0 10px; }
+.note-settings .thumb-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 10px; margin-bottom: 5px; }
+.note-settings .thumb-preview { display: grid; place-items: center; flex: 0 0 72px; width: 72px; aspect-ratio: 16/10; border: 1px solid var(--line); border-radius: 7px; background: var(--thumbnail-paper); overflow: hidden; color: var(--muted); }
+.note-settings .thumb-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.note-settings .thumb-tools-copy { display: grid; gap: 2px; min-width: 0; }
+.note-settings .thumb-tools-copy > span { color: var(--muted); font-size: 12px; }
+.note-settings .thumb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; margin-inline-start: auto; }
+:is(#tn-flow-editor, .note-settings) .thumb-actions .pill { font-size: 12px; }
+.note-settings .thumb-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 8px; }
+.note-settings .thumb-option { display: grid; gap: 2px; min-width: 0; padding: 3px 3px 4px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--muted); font-size: 12px; text-align: center; }
+.note-settings .thumb-option img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 5px; background: var(--thumbnail-paper); }
+.note-settings .thumb-option:hover, .note-settings .thumb-option[aria-pressed="true"] { border-color: var(--blue); background: var(--tint); color: var(--blue); }
+.note-settings .thumb-option[aria-pressed="true"] span { font-weight: 700; }
+.note-settings .default-thumbs { margin-top: 5px; border-top: 1px solid var(--line); }
+.note-settings .default-thumbs > summary { display: list-item; min-height: 39px; padding-block: 8px; color: var(--blue); font-size: 13px; font-weight: 620; cursor: pointer; }
+.note-settings .default-thumbs .thumb-grid { margin-bottom: 5px; }
+.note-settings .preview-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; min-height: 42px; padding-bottom: 5px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+:is(#tn-flow-editor, .note-settings) .preview-bar .pill { padding-inline: 10px; font-size: 12px; }
+.note-settings [data-list-preview] { --rule: var(--line); --secondary: var(--muted); }
+:is(#tn-flow-editor, .note-settings) [data-list-preview] h2 { margin: 0 0 9px; font-size: clamp(23px,4vw,32px); line-height: 1.27; }
+.note-settings .list-preview-crumb, .note-settings .list-preview-hint { color: var(--muted); font-size: 13px; }
+.note-settings .list-preview-crumb { margin-bottom: 5px; }
+.note-settings .list-preview { padding-block: 8px; border-block: 1px solid var(--line); }
+@media (max-width: 500px) {
+  .note-settings .thumb-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .note-settings .thumb-actions { margin-inline-start: 0; }
+}
+@media (pointer: coarse) {
+  .note-settings .pill, .note-settings .upload { min-height: 44px; min-width: 44px; }
+}

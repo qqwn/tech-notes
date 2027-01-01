@@ -1,9 +1,11 @@
 import { startBlocks } from './blocks.js';
 import { bindCodeCopy } from './note-code.js';
 import { markdown, publicPath, showCommit } from './presentation.js';
-import { noteFile, openRepository, readNote, writeNote } from './repository.js';
+import { startNoteSettings } from './note-settings.js';
+import { categoriesFile, noteFile, openRepository, readNote, writeNote } from './repository.js';
 
 const editors = new WeakMap();
+const settings = new WeakMap();
 
 function editable(node, label) {
   node.setAttribute('contenteditable', 'plaintext-only');
@@ -29,7 +31,7 @@ export async function editNote(article, trigger) {
   const id = article.dataset.noteId;
   const path = noteFile(id);
   const repo = await openRepository();
-  const note = readNote(await repo.read(path));
+  const [note, categories] = await Promise.all([repo.read(path).then(readNote), repo.read(categoriesFile).then(JSON.parse)]);
   const title = article.querySelector('.article-title');
   const summary = article.querySelector('.article-summary');
   const content = article.querySelector('[data-note-content]');
@@ -70,6 +72,24 @@ export async function editNote(article, trigger) {
   }
   const body = editors.get(article);
 
+  const settingsPanel = article.querySelector('[data-note-settings]');
+  if (!settings.has(article)) {
+    const state = {};
+    state.panel = startNoteSettings(settingsPanel, {
+      current: () => state.current(), onError: (message) => { status.hidden = false; status.textContent = message; },
+    });
+    settings.set(article, state);
+    for (const field of [title, summary]) field.addEventListener('input', state.panel.refresh);
+  }
+  const { panel } = settings.get(article);
+  settings.get(article).current = () => ({
+    id, categories, title: title.innerText.trim(), summary: summary.innerText.trim(),
+    category: note.data.category, published: note.data.published,
+  });
+  panel.load(note.data.thumbnail);
+  const originalThumbnail = panel.value();
+  settingsPanel.hidden = false;
+
   function finish(restore) {
     for (const field of [title, summary]) {
       for (const attribute of ['contenteditable', 'role', 'aria-label']) field.removeAttribute(attribute);
@@ -79,7 +99,8 @@ export async function editNote(article, trigger) {
       summary.textContent = originalSummary;
     }
     article.classList.remove('article-is-editing');
-    actions.hidden = editor.hidden = editingOutline.hidden = true;
+    actions.hidden = editor.hidden = editingOutline.hidden = settingsPanel.hidden = true;
+    settingsPanel.open = false;
     trigger.hidden = content.hidden = readingOutline.hidden = false;
     layoutToc(readingOutline.children.length > 0);
     trigger.focus({ preventScroll: true });
@@ -107,7 +128,9 @@ export async function editNote(article, trigger) {
     const nextSummary = summary.innerText.replace(/\s*\n\s*/g, ' ').trim() || nextTitle;
     const nextBody = body.value();
     if (!nextTitle || !nextBody.trim()) { status.textContent = '제목과 본문을 입력하세요.'; return; }
-    if (nextTitle === note.data.title && nextSummary === note.data.summary && nextBody === note.body) {
+    const thumbnail = panel.value();
+    const thumbnailChanged = thumbnail !== originalThumbnail;
+    if (nextTitle === note.data.title && nextSummary === note.data.summary && nextBody === note.body && !thumbnailChanged) {
       finish(true);
       status.hidden = true;
       return;
@@ -116,8 +139,9 @@ export async function editNote(article, trigger) {
     status.textContent = 'GitHub에 저장하는 중입니다.';
     try {
       const updated = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-      const text = writeNote({ data: { ...note.data, title: nextTitle, summary: nextSummary, updated }, body: nextBody });
-      const images = body.images().map(({ path, file }) => ({ path: 'public/' + path, file }));
+      const data = { ...note.data, title: nextTitle, summary: nextSummary, updated, ...(thumbnailChanged && { thumbnail }) };
+      const text = writeNote({ data, body: nextBody });
+      const images = [...body.images(), ...(panel.image() ? [panel.image()] : [])].map(({ path, file }) => ({ path: 'public/' + path, file }));
       const commit = await repo.commit('docs(content): 글 수정', [{ path, text }, ...images], [], { allowUnrelatedChanges: true });
       title.textContent = nextTitle;
       summary.textContent = nextSummary;

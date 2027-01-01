@@ -2,8 +2,9 @@ import {
   categoriesFile, noteFile, openRepository, profileFile, readNote, signIn, writeNote,
 } from './repository.js';
 import { session } from './session.js';
-import { defaultThumbnail, imageFromDraft, imagePath, imageToDraft, imageUrl, inputImage, publicPath, showCommit, thumbnailGroupsByName } from './presentation.js';
+import { imageFromDraft, imageToDraft, publicPath, showCommit } from './presentation.js';
 import { startBlocks } from './blocks.js';
+import { startNoteSettings } from './note-settings.js';
 import { createWidePicker } from './wide-picker.js';
 import { startProfileEditor } from './profile.js';
 
@@ -83,28 +84,23 @@ export function startEditor() {
 
 function startWriter(root, { categories, repo, note }) {
   const fields = Object.fromEntries([...root.querySelectorAll('[data-field]')].map((field) => [field.dataset.field, field]));
-  const preview = root.querySelector('[data-display-preview]');
-  const listPreview = root.querySelector('[data-list-preview]');
   const publish = root.querySelector('[data-action="publish"]');
   const deleteButton = root.querySelector('[data-action="delete"]');
   const deleteDialog = root.querySelector('[data-delete-dialog]');
   const saveDraft = root.querySelector('[data-action="save"]');
-  const thumbnail = root.querySelector('[data-thumbnail]');
   const status = root.querySelector('[data-status]');
   const draftSaved = root.querySelector('[data-draft-saved]');
   let draftSavedTimer;
-  const fileInput = root.querySelector('[data-image-input]');
-  let chosen = note?.data.thumbnail ?? '';
-  let fallback = defaultThumbnail;
-  let uploaded;
-  let uploadedUrl;
-  let selectedView = '';
-  let listRequest;
   let committed = false;
   let busy = false;
   let initialBody = note?.body ?? '';
   let bodyImages = [];
-  const pendingLabels = new Map();
+  const settingsPanel = startNoteSettings(root.querySelector('[data-note-settings]'), {
+    current: () => ({ ...values(), categories, id: note ? requestedId : undefined, published: note?.data.published || today() }),
+    onError: (message) => { status.textContent = message; },
+  });
+  settingsPanel.load(note?.data.thumbnail);
+  const originalThumbnail = settingsPanel.value();
 
   for (const { id, name } of categories) fields.category.add(new Option(name, id));
   if (note) {
@@ -112,7 +108,6 @@ function startWriter(root, { categories, repo, note }) {
     fields.summary.value = note.data.summary;
     fields.category.value = note.data.category;
     saveDraft.hidden = true;
-    root.querySelector('.meta-fold').hidden = true;
     publish.textContent = '저장';
     publish.parentElement.hidden = true;
     deleteButton.before(publish);
@@ -124,12 +119,7 @@ function startWriter(root, { categories, repo, note }) {
         for (const [key, field] of Object.entries(fields)) field.value = draft[key] ?? field.value;
         initialBody = draft.body ?? '';
         bodyImages = (draft.bodyImages ?? []).map(imageFromDraft);
-        chosen = draft.thumbnail || '';
-        fallback = draft.fallback || defaultThumbnail;
-        if (draft.upload) {
-          uploaded = imageFromDraft(draft.upload);
-          uploadedUrl = URL.createObjectURL(uploaded.file);
-        }
+        settingsPanel.fromDraft(draft);
         status.textContent = '이 브라우저에 저장한 초안을 불러왔습니다.';
       }
     } catch {
@@ -144,73 +134,6 @@ function startWriter(root, { categories, repo, note }) {
       fields.category.value = value;
       fields.category.dispatchEvent(new Event('input'));
     },
-  });
-
-  function updateThumbnail() {
-    thumbnail.src = uploadedUrl || imageUrl(chosen || fallback);
-    thumbnail.hidden = false;
-    root.querySelector('[data-no-thumbnail]').hidden = true;
-    text('[data-thumbnail-label]', uploaded?.file.name || pendingLabels.get(chosen) || (chosen ? '저장된 썸네일' : '기본'));
-    for (const tile of root.querySelectorAll('[data-thumbnail-choice]')) {
-      const selected = tile.hasAttribute('data-fallback') ? tile.dataset.thumbnailChoice === fallback
-        : !uploaded && tile.dataset.thumbnailChoice === chosen;
-      tile.setAttribute('aria-pressed', String(selected));
-      if (tile.dataset.thumbnailChoice === '') tile.querySelector('img').src = imageUrl(fallback);
-    }
-  }
-
-  function setThumbnail(path) {
-    if (uploadedUrl) URL.revokeObjectURL(uploadedUrl);
-    uploaded = undefined;
-    uploadedUrl = undefined;
-    fileInput.value = '';
-    chosen = path;
-    updateThumbnail();
-  }
-
-  function addTiles(groupName, selector) {
-    const container = root.querySelector(selector);
-    const items = thumbnailGroupsByName[groupName];
-    const options = groupName === 'thumbnail' ? [{ id: '', label: '기본' }, ...items] : items;
-    for (const { id, label } of options) {
-      const path = id ? imagePath(id) : '';
-      pendingLabels.set(path, label);
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = 'thumb-option';
-      tile.dataset.thumbnailChoice = path;
-      const isFallback = groupName === 'default-thumbnail';
-      tile.toggleAttribute('data-fallback', isFallback);
-      const image = new Image();
-      image.src = imageUrl(path);
-      image.alt = '';
-      const caption = document.createElement('span');
-      caption.textContent = label;
-      tile.append(image, caption);
-      tile.addEventListener('click', () => {
-        if (isFallback) {
-          fallback = path;
-          updateThumbnail();
-        } else setThumbnail(path);
-        void renderPreview(selectedView);
-      });
-      container.append(tile);
-    }
-  }
-
-  addTiles('thumbnail', '[data-thumbnail-grid]');
-  addTiles('default-thumbnail', '[data-default-thumbnail-grid]');
-  fileInput.addEventListener('change', async () => {
-    try {
-      const next = inputImage(fileInput);
-      if (!next) return;
-      await createImageBitmap(next.file).then((image) => image.close());
-      if (uploadedUrl) URL.revokeObjectURL(uploadedUrl);
-      uploaded = next;
-      uploadedUrl = URL.createObjectURL(next.file);
-      updateThumbnail();
-      void renderPreview(selectedView);
-    } catch (error) { status.textContent = error.message; }
   });
 
   const outline = root.querySelector('[data-outline]').parentElement;
@@ -248,92 +171,11 @@ function startWriter(root, { categories, repo, note }) {
 
   function values() {
     const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value]));
-    return { ...values, body: bodyEditor.value(), thumbnail: uploaded?.path || chosen || fallback };
+    return { ...values, body: bodyEditor.value(), thumbnail: settingsPanel.value() };
   }
 
-  function listRow(post) {
-    const li = document.createElement('li');
-    const row = document.createElement('div');
-    row.className = 'post-row';
-    const artwork = document.createElement('span');
-    artwork.className = 'thumbnail';
-    const image = new Image();
-    image.alt = '';
-    image.src = imageUrl(post.thumbnail);
-    artwork.append(image);
-    const copy = document.createElement('span');
-    const title = document.createElement('strong');
-    title.className = 'post-title';
-    title.textContent = post.title || '제목 없는 글';
-    const summary = document.createElement('span');
-    summary.className = 'post-summary';
-    summary.textContent = post.summary;
-    const date = document.createElement('span');
-    date.className = 'post-meta';
-    date.textContent = post.published;
-    copy.append(title, summary, date);
-    row.append(artwork, copy);
-    li.append(row);
-    return li;
-  }
-
-  async function renderPreview(view) {
-    selectedView = view;
-    preview.hidden = !view;
-    if (!view) return;
-    for (const button of preview.querySelectorAll('[data-preview-mode]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.previewMode === view));
-    }
-    const draft = values();
-    const category = categories.find(({ id }) => id === draft.category);
-    listPreview.replaceChildren();
-    const title = document.createElement('h2');
-    title.textContent = view === 'all' ? '전체 글' : category?.name || '카테고리 목록';
-    const previewStatus = document.createElement('p');
-    previewStatus.setAttribute('role', 'status');
-    listPreview.append(title, previewStatus);
-    if (view === 'category' && !category) {
-      previewStatus.textContent = '편집 화면에서 카테고리를 선택하세요.';
-      return;
-    }
-    const list = document.createElement('ul');
-    list.className = 'post-list';
-    listPreview.append(list);
-    try {
-      listRequest ??= fetch(publicPath('note-list.json')).then((response) => {
-        if (!response.ok) throw new Error('공개 글 목록을 불러오지 못했습니다.');
-        return response.json();
-      }).catch((error) => { listRequest = undefined; throw error; });
-      const posts = await listRequest;
-      if (!list.isConnected) return;
-      const published = note?.data.published || today();
-      const entries = posts.filter((post) => post.id !== requestedId && (view === 'all' || post.category === draft.category));
-      entries.push({ ...draft, id: requestedId ?? '', published, thumbnail: uploadedUrl || draft.thumbnail });
-      entries.sort((a, b) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id));
-      const index = entries.findIndex((entry) => entry.id === (requestedId ?? ''));
-      const start = Math.floor(index / 8) * 8;
-      list.append(...entries.slice(start, start + 8).map(listRow));
-    } catch (error) {
-      if (!list.isConnected) return;
-      list.remove();
-      previewStatus.textContent = error.message;
-    }
-  }
-
-  const listToggle = root.querySelector('[data-action="preview-list"]');
-  listToggle.setAttribute('aria-expanded', 'false');
-  listToggle.addEventListener('click', () => {
-    const open = !selectedView;
-    listToggle.setAttribute('aria-expanded', String(open));
-    void renderPreview(open ? 'all' : '');
-  });
-  for (const button of root.querySelectorAll('[data-preview-mode]')) {
-    button.addEventListener('click', () => void renderPreview(button.dataset.previewMode));
-  }
   for (const field of [fields.title, fields.category, fields.summary]) {
-    field.addEventListener('input', () => {
-      if (selectedView) void renderPreview(selectedView);
-    });
+    field.addEventListener('input', settingsPanel.refresh);
   }
 
   function setBusy(next) {
@@ -352,8 +194,7 @@ function startWriter(root, { categories, repo, note }) {
     showDraftSaved(false);
     setBusy(true);
     try {
-      const draft = { ...values(), thumbnail: chosen, fallback };
-      if (uploaded) draft.upload = await imageToDraft(uploaded);
+      const draft = { ...values(), ...await settingsPanel.toDraft() };
       draft.bodyImages = await Promise.all(bodyEditor.images().map(imageToDraft));
       localStorage.setItem(draftKey, JSON.stringify(draft));
       status.textContent = '';
@@ -381,14 +222,13 @@ function startWriter(root, { categories, repo, note }) {
       const data = { ...note?.data, title, summary, category: valuesToSave.category,
         published: note?.data.published || today() };
       if (note) data.updated = today();
-      if (!note) {
-        data.draft = false;
-        data.thumbnail = valuesToSave.thumbnail;
-      }
+      if (!note) data.draft = false;
+      if (!note || valuesToSave.thumbnail !== originalThumbnail) data.thumbnail = valuesToSave.thumbnail;
       const slug = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
       const id = requestedId && note ? requestedId : (slug || 'note') + '-' + crypto.randomUUID().slice(0, 8);
       const changes = [{ path: noteFile(id), text: writeNote({ data, body }) }];
-      if (uploaded) changes.push({ path: 'public/' + uploaded.path, file: uploaded.file });
+      const upload = settingsPanel.image();
+      if (upload) changes.push({ path: 'public/' + upload.path, file: upload.file });
       for (const { path, file } of bodyEditor.images()) changes.push({ path: 'public/' + path, file });
       const result = await repo.commit('docs(content): 글 ' + (note ? '수정' : '발행'), changes, [], { allowUnrelatedChanges: Boolean(note) });
       committed = true;
@@ -430,9 +270,7 @@ function startWriter(root, { categories, repo, note }) {
         fields.category.value = settings.get('category') ?? '';
         categoryPicker.refresh(fields.category.value);
         bodyEditor.clear();
-        fallback = defaultThumbnail;
-        setThumbnail('');
-        void renderPreview(selectedView);
+        settingsPanel.load();
         status.textContent = '초안을 삭제했습니다.';
       }
     } catch (error) {
@@ -442,6 +280,4 @@ function startWriter(root, { categories, repo, note }) {
     }
   });
 
-  updateThumbnail();
-  void renderPreview('');
 }

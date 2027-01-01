@@ -1,6 +1,7 @@
 ---
 import NoteBody from './NoteBody.astro';
 import NoteDelete from './NoteDelete.astro';
+import NoteSettings from './NoteSettings.astro';
 ---
 <div id="tn-flow-editor" lang="ko" hidden>
 <section class="writer" aria-label="tech-notes 관리">
@@ -47,33 +48,7 @@ import NoteDelete from './NoteDelete.astro';
           <div class="prose"><NoteBody /></div>
         </div>
         <NoteDelete />
-        <details class="meta-fold">
-          <summary>글 설정</summary>
-          <div class="settings">
-            <section class="field" aria-label="썸네일 선택">
-              <div class="thumb-tools">
-                <span class="thumb-preview"><span data-no-thumbnail aria-hidden="true"><i data-lucide="image"></i></span><img data-thumbnail alt="선택한 썸네일" hidden></span>
-                <div class="thumb-tools-copy"><strong>썸네일</strong><span data-thumbnail-label aria-live="polite">선택한 이미지 없음</span></div>
-                <div class="thumb-actions">
-                  <button class="pill" type="button" data-action="preview-list">목록 미리보기</button>
-                  <label class="upload">이미지 업로드<input type="file" data-image-input accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label="썸네일 이미지 업로드"></label>
-                </div>
-              </div>
-              <div class="thumb-grid" data-thumbnail-grid role="group" aria-label="썸네일 선택지"></div>
-              <details class="default-thumbs">
-                <summary>공통 기본 이미지 10종</summary>
-                <div class="thumb-grid" data-default-thumbnail-grid role="group" aria-label="공통 기본 이미지 시안"></div>
-              </details>
-              <section class="list-preview" data-display-preview aria-label="목록 미리보기" hidden>
-                <div class="preview-bar" role="group" aria-label="목록 종류">
-                  <button class="pill" type="button" data-preview-mode="all" aria-pressed="true">전체 글</button>
-                  <button class="pill" type="button" data-preview-mode="category" aria-pressed="false">카테고리 목록</button>
-                </div>
-                <div data-list-preview></div>
-              </section>
-            </section>
-          </div>
-        </details>
+        <NoteSettings />
       </div>
     </div>
     <section class="work profile-work" data-admin-panel="profile" hidden>
