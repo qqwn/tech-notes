@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { defaultThumbnail, formatDate } from '../lib/post-list';
 import { thumbnailPath } from '../lib/blog';
+import { categoryColorKey, categoryColors } from '../lib/category-colors.js';
 import Icon from './Icon.astro';
 import '../styles/post-cards.css';
 
@@ -9,9 +10,10 @@ interface Props {
   post?: CollectionEntry<'notes'>['data'];
   href?: string;
   card?: boolean;
-  categoryName?: string;
+  category?: { id: string; name: string; color?: string };
 }
-const { post, href, card = false, categoryName } = Astro.props;
+const { post, href, card = false, category } = Astro.props;
+const color = category && categoryColors[categoryColorKey(category)];
 const Link = href ? 'a' : 'div';
 const thumbnail = post?.thumbnail || defaultThumbnail;
 const illustration = post?.thumbnail ? undefined : post?.illustration;
@@ -20,7 +22,7 @@ const showSummary = post?.summary && (!card || post.summary.trim() !== post.titl
 <li>
   <Link class={card ? 'post-card' : 'post-row'} {href}
     data-category={card ? post?.category : undefined}
-    data-default-cover={card && !illustration && thumbnail === defaultThumbnail ? '' : undefined}>
+    style={color && { '--post-tint': color.tint, '--post-accent': color.ink }}>
     <span class:list={['thumbnail', 'thumbnail--' + (post?.thumbnail ? 'photo' : illustration ?? 'default')]} aria-hidden="true">
       {(!illustration || !post) && (
         <img width={card ? 800 : 128} height={card ? 450 : 76} src={post ? thumbnailPath(thumbnail) : undefined} alt="" loading="lazy" />
@@ -28,7 +30,7 @@ const showSummary = post?.summary && (!card || post.summary.trim() !== post.titl
       {(illustration || !post) && <span class="thumbnail-art" hidden={!illustration}><i></i><i></i><i></i><i></i></span>}
     </span>
     <span class="post-copy">
-      {card && <span class="post-category">{categoryName}</span>}
+      {card && <span class="post-category">{category?.name}</span>}
       <span class="post-title">{post?.title}</span>
       <span class="post-summary" hidden={card && !showSummary}>{post?.summary}</span>
       <span class="post-meta">

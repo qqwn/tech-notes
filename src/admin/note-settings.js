@@ -1,5 +1,6 @@
 import { imageFromDraft, imagePath, imageToDraft, imageUrl, inputImage, publicPath, thumbnailGroupsByName } from './presentation.js';
 import { defaultThumbnail, formatDate, PAGE_SIZE } from '../lib/post-list';
+import { setCardCategory } from '../lib/category-colors.js';
 
 const defaultPaths = new Set(thumbnailGroupsByName['default-thumbnail'].map(({ id }) => imagePath(id)));
 
@@ -95,13 +96,12 @@ export function startNoteSettings(root, { current, onError }) {
     const illustration = post.thumbnail ? undefined : post.illustration;
     const thumbnailPath = post.thumbnail || defaultThumbnail;
     card.dataset.category = post.category;
-    card.toggleAttribute('data-default-cover', !illustration && thumbnailPath === defaultThumbnail);
+    setCardCategory(card, categories.find(({ id }) => id === post.category));
     artwork.className = 'thumbnail thumbnail--' + (post.thumbnail ? 'photo' : illustration ?? 'default');
     artwork.querySelector('.thumbnail-art').hidden = !illustration;
     image.hidden = Boolean(illustration);
     if (!illustration) image.src = imageUrl(thumbnailPath);
 
-    item.querySelector('.post-category').textContent = categories.find(({ id }) => id === post.category)?.name || '미분류';
     item.querySelector('.post-title').textContent = post.title || '제목 없는 글';
     const summary = item.querySelector('.post-summary');
     summary.textContent = post.summary;

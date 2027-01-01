@@ -13,7 +13,7 @@ const { notes, cards = false } = Astro.props;
   <div class:list={{ 'post-card-layout': cards }}>
     <ul class:list={['post-list', { 'post-list--cards': cards }]} role="list">
       {notes.map(({ id, data }) => (
-        <PostListItem post={data} href={notePath(id)} card={cards} categoryName={cards ? getCategory(data.category).name : undefined} />
+        <PostListItem post={data} href={notePath(id)} card={cards} category={cards ? getCategory(data.category) : undefined} />
       ))}
     </ul>
   </div>
