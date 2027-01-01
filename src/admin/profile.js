@@ -9,6 +9,7 @@ export function startProfileEditor(root, profile, repo) {
   ));
   const activities = root.querySelector('[data-edit-activities]');
   const template = root.querySelector('[data-activity-template]');
+  const icons = root.querySelector('[data-profile-icons]').content;
   const button = root.querySelector('[data-save-profile]');
   const status = root.querySelector('.profile-status');
   const photo = root.querySelector('[data-profile-photo]');
@@ -59,11 +60,15 @@ export function startProfileEditor(root, profile, repo) {
       const url = new URL(value);
       if (url.protocol !== 'https:' || url.username || url.password ||
           ![domain, 'www.' + domain].includes(url.hostname) || url.pathname === '/') return;
-      const link = document.createElement('a');
-      link.href = url.href;
-      link.textContent = name;
-      return link;
+      return url.href;
     } catch { return; }
+  }
+
+  function previewLink([name, href]) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.append(icons.querySelector('[data-icon="' + name + '"] > *').cloneNode(true), name);
+    return link;
   }
 
   function render() {
@@ -81,23 +86,13 @@ export function startProfileEditor(root, profile, repo) {
       element.textContent = data.name.slice(0, 1);
     }
     removePhoto.hidden = !image;
-    const instagram = instagramUrl(data.instagram);
-    const solvedAc = solvedAcProfileUrl(data.solvedAcHandle);
-    for (const links of root.querySelectorAll('[data-public-links]')) {
-      links.replaceChildren(...[candidateLink('GitHub', data.github), candidateLink('LinkedIn', data.linkedin)].filter(Boolean));
-      if (instagram) {
-        const link = document.createElement('a');
-        link.href = instagram;
-        link.textContent = 'Instagram';
-        links.append(link);
-      }
-      if (solvedAc && links.hasAttribute('data-solved-ac-preview')) {
-        const link = document.createElement('a');
-        link.href = solvedAc;
-        link.textContent = 'solved.ac';
-        links.append(link);
-      }
-    }
+    const publicLinks = [
+      ['GitHub', candidateLink('GitHub', data.github)],
+      ['LinkedIn', candidateLink('LinkedIn', data.linkedin)],
+      ['Instagram', instagramUrl(data.instagram)],
+      ['solved.ac', solvedAcProfileUrl(data.solvedAcHandle)],
+    ].filter(([, href]) => href);
+    for (const links of root.querySelectorAll('[data-public-links]')) links.replaceChildren(...publicLinks.map(previewLink));
     const labels = { home: '홈', sidebar: '사이드바', detail: '상세 프로필' };
     root.querySelector('[data-preview-label]').textContent = labels[view];
     for (const panel of root.querySelectorAll('[data-preview-page]')) panel.hidden = panel.dataset.previewPage !== view;

@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import NoteBody from './NoteBody.astro';
 import NoteDelete from './NoteDelete.astro';
 import NoteSettings from './NoteSettings.astro';
@@ -94,7 +95,7 @@ import NoteSettings from './NoteSettings.astro';
                 <span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span>
                 <div><strong class="profile-name" data-profile-output="name"></strong><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
               </div>
-              <div class="mini-feed"><h3>최근 글</h3></div>
+              <div class="mini-feed"><h3>전체 글</h3></div>
             </div>
             <div class="preview-page" data-preview-page="sidebar" hidden>
               <div class="profile-card profile-side">
@@ -106,7 +107,7 @@ import NoteSettings from './NoteSettings.astro';
             <div class="preview-page" data-preview-page="detail" hidden>
               <div class="profile-card profile-detail">
                 <span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span>
-                <div><strong class="profile-name" data-profile-output="name"></strong><p class="profile-meta" data-profile-output="role"></p><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links data-solved-ac-preview></div></div>
+                <div><strong class="profile-name" data-profile-output="name"></strong><p class="profile-meta" data-profile-output="role"></p><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
               </div>
               <div class="years" role="group" aria-label="활동 연도" data-years></div>
               <ol class="public-activities" data-public-activities></ol>
@@ -118,6 +119,12 @@ import NoteSettings from './NoteSettings.astro';
     </section>
   </section>
 
+  <template data-profile-icons>
+    <span data-icon="GitHub"><Icon name="github" /></span>
+    <span data-icon="LinkedIn"><Icon name="linkedin" /></span>
+    <span data-icon="Instagram"><Icon name="instagram" /></span>
+    <span data-icon="solved.ac"><Icon name="shield-check" /></span>
+  </template>
   <template data-activity-template>
     <details class="activity-row">
       <summary><time></time><strong></strong></summary>

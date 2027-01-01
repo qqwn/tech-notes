@@ -111,7 +111,8 @@
     #tn-flow-editor .profile-meta { color: var(--muted); font-size: 12px; white-space: pre-line; }
     #tn-flow-editor .profile-meta:empty, #tn-flow-editor .public-links:not(:has(a:not([hidden]))) { display: none; }
     #tn-flow-editor .public-links { display: flex; flex-wrap: wrap; gap: 0 9px; margin-top: 2px; }
-    #tn-flow-editor .public-links a { display: inline-flex; align-items: center; min-height: 27px; color: var(--blue); font-size: 12px; text-decoration: none; }
+    #tn-flow-editor .public-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 27px; color: var(--blue); font-size: 12px; text-decoration: none; }
+    #tn-flow-editor .public-links .icon { flex-basis: 13px; width: 13px; height: 13px; }
     #tn-flow-editor .public-links a:hover { text-decoration: underline; }
     #tn-flow-editor .mini-feed { margin-top: 14px; }
     #tn-flow-editor .mini-feed.side-feed { margin-top: 0; }
