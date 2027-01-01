@@ -3,14 +3,17 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 0 * * *'
   workflow_dispatch:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   build:
+    if: github.event_name != 'schedule' || vars.SOLVED_AC_CLIENT_ID != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,6 +27,8 @@ jobs:
       - run: npm run build
         env:
           PUBLIC_CMS_AUTH_URL: ${{ vars.PUBLIC_CMS_AUTH_URL }}
+          SOLVED_AC_CLIENT_ID: ${{ vars.SOLVED_AC_CLIENT_ID }}
+          SOLVED_AC_CLIENT_SECRET: ${{ secrets.SOLVED_AC_CLIENT_SECRET }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

@@ -4,13 +4,16 @@ import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
 import Profile from '../../components/Profile.astro';
 import profile from '../../data/profile.json';
+import { getSolvedAcTier } from '../../lib/solved-ac.js';
 
 const revision = createHash('sha256').update(JSON.stringify(profile)).digest('hex');
+const solvedAcHandle = 'solvedAcHandle' in profile ? profile.solvedAcHandle : '';
+const solvedAcTier = await getSolvedAcTier(solvedAcHandle);
 const byYear = Object.groupBy(profile.activities, ({ date }) => date.slice(0, 4));
 const years = Object.keys(byYear).sort();
 ---
 <Base title="프로필" section="profile" sidebar={false}>
-  <div class="page-actions" data-profile-revision={revision}><Profile placement="detail" /><ManageLink action="profile" /></div>
+  <div class="page-actions" data-profile-revision={revision}><Profile placement="detail" {solvedAcHandle} {solvedAcTier} /><ManageLink action="profile" /></div>
   {!!years.length && (
     <section class="activity" aria-labelledby="activity-heading">
       <h2 id="activity-heading">활동 연대표</h2>

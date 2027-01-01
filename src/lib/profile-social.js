@@ -8,3 +8,8 @@ export function instagramUrl(value) {
   }
   return '';
 }
+
+export function solvedAcProfileUrl(handle) {
+  if (typeof handle !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(handle)) return '';
+  return 'https://solved.ac/profile/' + encodeURIComponent(handle);
+}
