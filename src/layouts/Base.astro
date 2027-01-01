@@ -56,10 +56,10 @@ const absolute = (path: string) => new URL(path, Astro.site).href;
             <span>tech-notes</span>
           </a>
           <span class="header-management" data-owner hidden>관리</span>
+          <button type="button" class="header-sign-out" data-owner data-sign-out hidden><span>로그아웃</span></button>
         </div>
         <nav class="main-nav" aria-label="주 메뉴">
           <span class="category-nav-group">
-            <button type="button" class="header-sign-out" data-owner data-sign-out hidden>로그아웃</button>
             <button class="header-category-trigger" type="button" data-header-category-trigger aria-expanded="false"
               aria-controls="header-category-menu" aria-current={section === 'categories' ? 'page' : undefined}>
               <span>카테고리</span><Icon name="chevron-down" />
