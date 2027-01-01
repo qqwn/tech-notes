@@ -13,5 +13,10 @@
     "id": "dev",
     "name": "개발 기록",
     "icon": "terminal"
+  },
+  {
+    "id": "category-b215ed8a-74c",
+    "name": "딥러닝",
+    "icon": "graduation-cap"
   }
 ]
