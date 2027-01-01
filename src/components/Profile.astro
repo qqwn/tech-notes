@@ -4,12 +4,18 @@ import profile from '../data/profile.json';
 import { instagramUrl, solvedAcProfileUrl } from '../lib/profile-social.js';
 import { sitePath, thumbnailPath } from '../lib/blog';
 
-const { placement = 'hero', solvedAcHandle = '', solvedAcTier = '' } = Astro.props;
+const { placement = 'hero', solvedAcHandle = profile.solvedAcHandle, solvedAcTier = '' } = Astro.props;
 const Heading = placement === 'sidebar' ? 'p' : 'h1';
 const role = 'role' in profile ? String(profile.role) : '';
 const instagram = 'instagram' in profile ? instagramUrl(profile.instagram) : '';
 const solvedAc = solvedAcProfileUrl(solvedAcHandle);
 const initial = profile.name.slice(0, 1);
+const links = [
+  { href: profile.github, icon: 'github', label: 'GitHub' },
+  { href: profile.linkedin, icon: 'linkedin', label: 'LinkedIn' },
+  { href: instagram, icon: 'instagram', label: 'Instagram' },
+  { href: solvedAc, icon: 'shield-check', label: solvedAcTier ? '백준 티어 ' + solvedAcTier : 'solved.ac' },
+];
 ---
 <section class:list={['profile', 'profile--' + placement]} aria-label="작성자 프로필">
   <span class="avatar" aria-hidden="true">
@@ -18,15 +24,16 @@ const initial = profile.name.slice(0, 1);
   </span>
   <div class="profile-copy">
     <Heading class="profile-name">
-      {placement === 'detail' ? profile.name : <a href={sitePath('profile/')}>{profile.name}</a>}
+      {placement === 'detail' ? profile.name : <a href={sitePath('profile/')}>
+        <span>{profile.name}</span>{placement === 'hero' && <span class="profile-name-arrow"><Icon name="arrow-up-right" /></span>}
+      </a>}
     </Heading>
     {placement === 'detail' && role && <p class="profile-role">{role}</p>}
     {placement !== 'sidebar' && <p class="profile-bio">{profile.bio}</p>}
     <div class="profile-links">
-      {profile.github && <a href={profile.github}><Icon name="github" /> GitHub</a>}
-      {profile.linkedin && <a href={profile.linkedin}><Icon name="linkedin" /> LinkedIn</a>}
-      {instagram && <a href={instagram}>Instagram</a>}
-      {solvedAc && <a href={solvedAc}>{solvedAcTier ? '백준 티어 ' + solvedAcTier : 'solved.ac'}</a>}
+      {links.map(({ href, icon, label }) => href && (
+        <a href={href}><Icon name={icon} />{label}<span class="profile-link-arrow"><Icon name="arrow-up-right" /></span></a>
+      ))}
     </div>
   </div>
 </section>

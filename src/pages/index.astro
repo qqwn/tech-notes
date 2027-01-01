@@ -2,17 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Profile from '../components/Profile.astro';
 import PostList from '../components/PostList.astro';
-import { getNotes, sitePath } from '../lib/blog';
+import { getNotes } from '../lib/blog';
 
-const recent = (await getNotes()).slice(0, 3);
+const notes = await getNotes();
 ---
-<Base sidebarProfile={false} headerWrite>
-  <Profile />
-  <section class="recent" aria-labelledby="recent-heading">
-    <div class="section-heading">
-      <h2 id="recent-heading">최근 글</h2>
-      <a class="text-link" href={sitePath('posts/')}>전체 글 보기</a>
-    </div>
-    <PostList notes={recent} />
+<Base home headerWrite>
+  <div data-home-profile><Profile /></div>
+  <section class="home-posts" aria-labelledby="home-posts-heading">
+    <div class="section-heading"><h2 id="home-posts-heading">전체 글</h2></div>
+    <PostList notes={notes} cards />
   </section>
 </Base>

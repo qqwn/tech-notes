@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import Profile from '../components/Profile.astro';
 import categories from '../data/categories.json';
 import profile from '../data/profile.json';
-import { sitePath } from '../lib/blog';
+import { categoryPath, sitePath } from '../lib/blog';
 import '../styles/blog.css';
 
 const {
@@ -18,11 +18,9 @@ const {
   headerWrite = false,
   noindex = false,
   wide = false,
+  home = false,
+  pageEntry = true,
 } = Astro.props;
-const navigation = [
-  { id: 'posts', label: '전체 글' },
-  { id: 'profile', label: '프로필' },
-];
 ---
 <!doctype html>
 <html lang="ko">
@@ -36,7 +34,7 @@ const navigation = [
   </head>
   <body>
     <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-    <header class="site-header">
+    <header class="site-header" data-site-header>
       <div class="container header-inner">
         <div class="header-brand">
           <a class="wordmark" href={sitePath()} aria-label="tech-notes 홈">
@@ -48,22 +46,39 @@ const navigation = [
         <nav class="main-nav" aria-label="주 메뉴">
           <span class="category-nav-group">
             <button type="button" class="header-sign-out" data-owner data-sign-out hidden>로그아웃</button>
-            <a href={sitePath('categories/')} aria-current={section === 'categories' ? 'page' : undefined}>카테고리</a>
+            <button class="header-category-trigger" type="button" data-header-category-trigger aria-expanded="false"
+              aria-controls="header-category-menu" aria-current={section === 'categories' ? 'page' : undefined}>
+              <span>카테고리</span><Icon name="chevron-down" />
+            </button>
+            <noscript><a href={sitePath('categories/')}>카테고리</a></noscript>
           </span>
-          {navigation.map(({ id, label }) => (
-            <a href={sitePath(id + '/')} aria-current={section === id ? 'page' : undefined}>{label}</a>
-          ))}
+          <a href={sitePath('profile/')} aria-current={section === 'profile' ? 'page' : undefined}>프로필</a>
         </nav>
         {headerWrite && <ManageLink class="header-write" />}
       </div>
+      <div id="header-category-menu" class="header-category-menu" data-header-category-menu inert>
+        <nav class="container header-category-links" aria-label="카테고리 바로가기" data-category-links data-category-base={sitePath('categories/')}>
+          {categories.map(({ id, name }) => <a href={categoryPath(id)}><span>{name}</span></a>)}
+        </nav>
+      </div>
     </header>
+    <div class="header-category-scrim" data-header-category-scrim aria-hidden="true"></div>
 
-    <div class:list={['container', 'stage', { 'stage--single': !sidebar, 'stage--wide': wide }]}>
+    <div class:list={['container', 'stage', { 'stage--single': !sidebar, 'stage--wide': wide, 'stage--home': home }]}>
+      {pageEntry && (
+        <script is:inline>
+          if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+            document.currentScript.parentElement.setAttribute('data-page-entry', '');
+          }
+        </script>
+      )}
       {sidebar && (
         <aside class="sidebar" id="blog-sidebar">
-          {sidebarProfile && <Profile placement="sidebar" />}
+          {home ? (
+            <div class="home-sidebar-profile" data-home-sidebar-profile inert><div><Profile placement="sidebar" /></div></div>
+          ) : sidebarProfile && <Profile placement="sidebar" />}
           <nav class="category-nav" aria-labelledby="category-heading" data-category-base={sitePath('categories/')}>
-            <div class="category-toolbar"><p id="category-heading">카테고리</p>
+            <div class="category-toolbar"><p id="category-heading"><a href={sitePath('categories/')}>카테고리</a></p>
               <button type="button" class="category-tool category-add" data-owner data-category-manage="add" aria-label="카테고리 추가" aria-expanded="false" hidden><Icon name="plus" /></button>
             </div>
             <ul>
@@ -84,6 +99,9 @@ const navigation = [
 
     <script>
       import { startPublicManagement } from '../admin/public.js';
+      import { bindHeaderCategories, bindHomeProfile } from '../lib/site-navigation.js';
+      bindHeaderCategories();
+      bindHomeProfile();
       startPublicManagement();
     </script>
     <footer class="site-footer">
