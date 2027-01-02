@@ -2,37 +2,43 @@
 import { createHash } from 'node:crypto';
 import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import Profile from '../../components/Profile.astro';
 import profile from '../../data/profile.json';
+import { activityYears } from '../../lib/activities.js';
 import { getSolvedAcTier } from '../../lib/solved-ac.js';
 
 const revision = createHash('sha256').update(JSON.stringify(profile)).digest('hex');
 const solvedAcHandle = 'solvedAcHandle' in profile ? profile.solvedAcHandle : '';
 const solvedAcTier = await getSolvedAcTier(solvedAcHandle);
-const byYear = Object.groupBy(profile.activities, ({ date }) => date.slice(0, 4));
-const years = Object.keys(byYear).sort();
+const years = activityYears(profile.activities);
 ---
 <Base title="프로필" section="profile" layout="narrow">
   <p data-profile-publish-status role="status" hidden>프로필을 저장했습니다. 배포가 끝나면 새 내용이 자동으로 표시됩니다.</p>
   <div class="page-actions" data-profile-revision={revision}><Profile placement="detail" {solvedAcHandle} {solvedAcTier} /><ManageLink action="profile" /></div>
   {!!years.length && (
-    <section class="activity" aria-labelledby="activity-heading">
-      <h2 id="activity-heading">활동 연대표</h2>
-      <nav aria-label="활동 연도" class="year-nav">
-        {years.map((year) => <button type="button" data-year={year} aria-pressed={year === years.at(-1) ? "true" : "false"}>{year}</button>)}
-      </nav>
-      {years.map((year) => (
-        <section id={'year-' + year} data-activity-year={year} aria-label={year + '년 활동'} hidden={year !== years.at(-1)}>
-          <ol class="timeline">
-            {byYear[year]?.toSorted((left, right) => left.date.localeCompare(right.date)).map(({ date, title, summary }) => (
-              <li>
-                <time datetime={date}>{Number(date.slice(5))}월</time>
-                <div><h3>{title}</h3>{summary.trim() && summary.trim() !== title.trim() && <p>{summary}</p>}</div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+    <section class="activity shelf" aria-labelledby="activity-heading" data-shelf="end">
+      <div class="section-heading">
+        <h2 id="activity-heading">활동 연대표</h2>
+        <div class="shelf-tools">
+          <button type="button" class="shelf-button" data-shelf-move="-1" aria-label="이전 활동" hidden><Icon name="chevron-left" /></button>
+          <button type="button" class="shelf-button" data-shelf-move="1" aria-label="다음 활동" hidden><Icon name="chevron-right" /></button>
+        </div>
+      </div>
+      <div class="shelf-track" data-shelf-track>
+        <ol class="timeline">
+          {years.map(({ year, gap, items }) => (
+            <li class="timeline-year" data-gap={gap || undefined} style={{ '--count': items.length }}>
+              <h3>{year}</h3>
+              <ol>
+                {items.map(({ date, month, title, summary }) => (
+                  <li><time datetime={date}>{month}</time><h4>{title}</h4>{summary && <p>{summary}</p>}</li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )}
 </Base>
@@ -66,12 +72,4 @@ const years = Object.keys(byYear).sort();
       void refreshProfile();
     }
   }
-
-  const years = document.querySelectorAll<HTMLButtonElement>('[data-year]');
-  for (const year of years) year.addEventListener('click', () => {
-    for (const button of years) button.setAttribute('aria-pressed', String(button === year));
-    for (const panel of document.querySelectorAll<HTMLElement>('[data-activity-year]')) {
-      panel.hidden = panel.dataset.activityYear !== year.dataset.year;
-    }
-  });
 </script>

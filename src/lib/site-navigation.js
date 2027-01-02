@@ -90,17 +90,24 @@ export function bindHomeProfile() {
 export function bindShelves() {
   for (const shelf of document.querySelectorAll('[data-shelf]')) {
     const track = shelf.querySelector('[data-shelf-track]');
-    const list = track.querySelector('ul');
+    const items = track.querySelectorAll('li:not(:has(li))');
     const buttons = shelf.querySelectorAll('[data-shelf-move]');
-    if (!list) continue;
+    if (!items.length) continue;
     for (const button of buttons) button.addEventListener('click', () => {
-      const [first, second] = list.children;
-      const step = second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
+      const [first, second] = items;
+      const step = second ? second.getBoundingClientRect().left - first.getBoundingClientRect().left : track.clientWidth;
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       track.scrollBy({ left: step * Number(button.dataset.shelfMove), behavior: calm ? 'auto' : 'smooth' });
     });
-    new ResizeObserver(() => {
-      for (const button of buttons) button.hidden = track.scrollWidth <= track.clientWidth + 1;
-    }).observe(track);
+    if (shelf.dataset.shelf === 'end') track.scrollLeft = track.scrollWidth;
+    const update = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      for (const button of buttons) {
+        button.hidden = end <= 1;
+        button.toggleAttribute('data-end', button.dataset.shelfMove === '1' ? track.scrollLeft >= end - 1 : track.scrollLeft <= 1);
+      }
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
   }
 }

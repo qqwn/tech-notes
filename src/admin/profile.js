@@ -1,9 +1,7 @@
+import { activityYears, byDate } from '../lib/activities.js';
 import { instagramUrl, solvedAcProfileUrl } from '../lib/profile-social.js';
 import { profileFile } from './repository.js';
 import { imageUrl, inputImage, publicPath } from './presentation.js';
-
-// Oldest first, like the public page. An activity without a date stays at the end.
-const byDate = (a, b) => (a.date || '9999').localeCompare(b.date || '9999');
 
 export function startProfileEditor(root, profile, repo) {
   const form = root.querySelector('.profile-form');
@@ -21,7 +19,6 @@ export function startProfileEditor(root, profile, repo) {
   let uploaded;
   let uploadedUrl;
   let view = 'home';
-  let year;
   let committed = false;
   const originalActivities = new WeakMap();
   const activityDate = (item) => ({ date: item.querySelector('[data-event-field="date"]').value });
@@ -91,6 +88,12 @@ export function startProfileEditor(root, profile, repo) {
     return link;
   }
 
+  function textElement(name, text) {
+    const element = document.createElement(name);
+    element.textContent = text;
+    return element;
+  }
+
   function render() {
     const data = current();
     for (const element of root.querySelectorAll('[data-profile-output]:not([data-saved-profile])')) {
@@ -121,43 +124,23 @@ export function startProfileEditor(root, profile, repo) {
       tab.setAttribute('aria-pressed', String(tab.dataset.profileView === view));
     }
 
-    const years = [...new Set(data.activities.map((activity) => activity.date.slice(0, 4)).filter(Boolean))].sort();
-    if (!years.includes(year)) year = years.at(-1);
-    const bar = root.querySelector('[data-years]');
-    bar.replaceChildren();
-    for (const item of years) {
-      const choice = document.createElement('button');
-      choice.type = 'button';
-      choice.className = 'pill';
-      choice.textContent = item;
-      choice.setAttribute('aria-pressed', String(item === year));
-      choice.addEventListener('click', () => {
-        year = item;
-        render();
-        [...bar.children].find((entry) => entry.textContent === item)?.focus();
-      });
-      bar.append(choice);
-    }
-    const timeline = root.querySelector('[data-public-activities]');
-    timeline.replaceChildren();
-    const items = data.activities.filter((item) => year && item.date.startsWith(year + '-'));
-    for (const item of items) {
-      const entry = document.createElement('li');
-      const date = document.createElement('time');
-      date.textContent = Number(item.date.slice(5)) + '월';
-      const copy = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = item.title;
-      copy.append(title);
-      if (item.summary && item.summary !== item.title) {
-        const summary = document.createElement('p');
-        summary.textContent = item.summary;
-        copy.append(summary);
-      }
-      entry.append(date, copy);
-      timeline.append(entry);
-    }
-    root.querySelector('[data-no-activities]').hidden = items.length > 0;
+    const years = activityYears(data.activities);
+    root.querySelector('[data-public-activities]').replaceChildren(...years.map(({ year, gap, items }) => {
+      const group = document.createElement('li');
+      group.className = 'timeline-year';
+      group.toggleAttribute('data-gap', gap);
+      group.style.setProperty('--count', items.length);
+      const list = document.createElement('ol');
+      list.append(...items.map(({ month, title, summary }) => {
+        const item = document.createElement('li');
+        item.append(textElement('time', month), textElement('h4', title));
+        if (summary) item.append(textElement('p', summary));
+        return item;
+      }));
+      group.append(textElement('h3', year), list);
+      return group;
+    }));
+    root.querySelector('[data-no-activities]').hidden = years.length > 0;
   }
 
   for (const [name, input] of Object.entries(fields)) input.value = profile[name] ?? '';
@@ -166,7 +149,12 @@ export function startProfileEditor(root, profile, repo) {
   form.addEventListener('submit', (event) => { event.preventDefault(); button.click(); });
 
   for (const tab of root.querySelectorAll('[data-profile-view]')) {
-    tab.addEventListener('click', () => { view = tab.dataset.profileView; render(); });
+    tab.addEventListener('click', () => {
+      view = tab.dataset.profileView;
+      render();
+      const track = root.querySelector('.preview-timeline');
+      track.scrollLeft = track.scrollWidth;
+    });
   }
   root.querySelector('[data-add-activity]').addEventListener('click', () => {
     const item = addActivity();

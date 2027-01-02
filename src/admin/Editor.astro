@@ -111,9 +111,8 @@ import PaperFields from './PaperFields.astro';
                 <span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span>
                 <div><strong class="profile-name" data-profile-output="name"></strong><p class="profile-meta" data-profile-output="role"></p><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
               </div>
-              <div class="years" role="group" aria-label="활동 연도" data-years></div>
-              <ol class="public-activities" data-public-activities></ol>
-              <p class="profile-meta" data-no-activities hidden>이 연도에 표시할 활동이 아직 없어요.</p>
+              <div class="preview-timeline"><ol class="timeline" data-public-activities></ol></div>
+              <p class="profile-meta" data-no-activities hidden>표시할 활동이 아직 없어요.</p>
             </div>
           </div>
         </aside>

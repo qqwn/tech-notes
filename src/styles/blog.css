@@ -211,13 +211,21 @@ img { display: block; max-width: 100%; }
 .pagination a[aria-current] { color: var(--blue); background: var(--selected); font-weight: 700; }
 
 .activity { margin-top: 3rem; }
-.year-nav { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; margin-block: 1.15rem 1.5rem; padding-block: .5rem; border-block: 1px solid var(--rule); color: var(--blue); font-weight: 640; }
-.timeline li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: baseline; gap: .75rem; }
-.timeline time, .timeline p { color: var(--muted); }
-.timeline li div { position: relative; border-left: 1px solid var(--rule); padding: .35rem 0 1.35rem 1.15rem; }
-.timeline li div::before { content: ''; position: absolute; left: -4px; top: .95rem; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
-.timeline h3 { font-size: 1rem; }
-.timeline p { margin-top: .2rem; }
+.activity .shelf-button[data-end] { opacity: .4; }
+/* Every activity has the same width. They share the row while they fit, then the row scrolls sideways. */
+.timeline { --activity-width: 10.5rem; display: flex; padding-inline-start: 2px; }
+.timeline-year { flex: var(--count) 0 calc(var(--count) * var(--activity-width)); min-width: 0; }
+.timeline-year h3 { position: sticky; left: 2px; width: max-content; margin-bottom: .375rem; padding-inline-end: .75rem; color: var(--blue); font-size: 1.25rem; font-weight: 760; letter-spacing: -.03em; line-height: 1.2; }
+.timeline-year ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.timeline-year ol li { position: relative; flex: 1 0 var(--activity-width); min-width: 0; padding: 1.6875rem 1.125rem 0 0; scroll-snap-align: start; }
+.timeline-year ol li::before { content: ''; position: absolute; top: .40625rem; inset-inline: 0; border-top: 2px solid #cdd8ea; }
+.timeline-year[data-gap] li:last-child::before { border-top-style: dashed; }
+.timeline-year:last-child li:last-child::before { content: none; }
+.timeline-year ol li::after { content: ''; position: absolute; top: .125rem; left: 2px; width: .6875rem; height: .6875rem; border: 2px solid #fff; border-radius: 50%; outline: 2px solid var(--blue); background: var(--blue); }
+.timeline :is(time, p) { color: var(--muted); font-size: .875rem; line-height: 1.55; }
+.timeline time { display: block; font-weight: 600; }
+.timeline h4 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.4; }
+.timeline p { margin-top: .25rem; }
 
 .article-title { margin-bottom: .5rem; }
 .article-summary { color: var(--muted); font-size: 1.125rem; }
@@ -274,6 +282,7 @@ img { display: block; max-width: 100%; }
   .profile--hero .profile-link-arrow { display: none; }
   .shelf-tools .text-link { margin-inline-end: 0; }
   .shelf-button { display: none; }
+  .activity .shelf-button { display: grid; }
   .research-card { width: 15.625rem; padding: 1.25rem; border-radius: 1.125rem; }
   .research-card strong { font-size: 1.1875rem; }
 }
@@ -294,12 +303,12 @@ img { display: block; max-width: 100%; }
 .page-actions > :first-child { flex: 1 0 min(100%, 12rem); }
 .page-actions .manage-action { margin-block: .25rem 1rem; }
 .article-title { min-width: 0; }
-.manage-action, .year-nav button {
+.manage-action {
   display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
   color: var(--blue); background: #fff; border: 1px solid #a7bcdf; border-radius: 999px;
   font-size: .875rem; font-weight: 640; cursor: pointer; padding: .35rem .75rem;
 }
-.manage-action:hover, .year-nav button:hover { background: var(--selected); }
+.manage-action:hover { background: var(--selected); }
 .category-toolbar, .category-row { display: flex; align-items: center; gap: .125rem; }
 .category-toolbar { justify-content: space-between; gap: .3125rem; }
 .category-row > a { flex: 1; min-width: 0; }
@@ -323,9 +332,6 @@ img { display: block; max-width: 100%; }
   .category-add, .category-options { width: 2.75rem; }
 }
 .category-mobile { display: none; }
-.year-nav { justify-content: space-evenly; }
-.year-nav button { border-color: transparent; }
-.year-nav button[aria-pressed="true"] { background: var(--selected); border-color: #a7bcdf; }
 .profile-role { color: var(--muted); margin-top: .25rem; }
 .admin-login [role="status"] { margin-top: .6rem; }
 @media (max-width: 618px) {
