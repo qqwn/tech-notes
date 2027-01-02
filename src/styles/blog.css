@@ -378,7 +378,7 @@ img { display: block; max-width: 100%; }
   display: block; width: 100%; padding: .25rem 0; text-align: start;
   color: var(--muted); font-size: .875rem; background: transparent; border: 0; cursor: pointer;
 }
-:is(.text-link, .breadcrumb a, .toc a, .prose a, .paper-source a, .paper-license a, .article-grid [data-outline] button):hover { color: var(--blue); }
+:is(.text-link, .breadcrumb a, .toc a, .prose a, .paper-license a, .article-grid [data-outline] button):hover { color: var(--blue); }
 
 .prose .note-ink-blue { --note-ink: var(--blue); color: var(--note-ink); }
 .prose .note-ink-red { --note-ink: #a6343b; color: var(--note-ink); }

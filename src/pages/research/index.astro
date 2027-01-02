@@ -18,7 +18,7 @@ const [latest, ...earlier] = await getResearch();
         <PaperSource paper={latest.data.paper} license={!latest.data.thumbnail} />
         {latest.data.example && <p class="paper-meta">예시 글</p>}
       </div>
-      <a href={researchPath(latest.id)} tabindex="-1" aria-hidden="true"><PaperThumb paper={latest.data.paper} thumbnail={latest.data.thumbnail} /></a>
+      <PaperThumb paper={latest.data.paper} thumbnail={latest.data.thumbnail} />
     </section>
   ) : <p class="empty-state">아직 리뷰한 논문이 없습니다.</p>}
   {!!earlier.length && (
@@ -27,7 +27,7 @@ const [latest, ...earlier] = await getResearch();
       <ul class="research-list" role="list">
         {earlier.map(({ id, data }) => (
           <li>
-            <a href={researchPath(id)} tabindex="-1" aria-hidden="true"><PaperThumb paper={data.paper} thumbnail={data.thumbnail} /></a>
+            <PaperThumb paper={data.paper} thumbnail={data.thumbnail} />
             <div>
               <h3><a href={researchPath(id)}>{data.title}</a></h3>
               <PaperSource paper={data.paper} license={!data.thumbnail} />

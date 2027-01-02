@@ -33,7 +33,6 @@
 }
 
 .paper-source { overflow-wrap: anywhere; color: var(--muted); font-size: .90625rem; font-weight: 560; }
-.paper-source a { display: inline-flex; align-items: center; gap: .3125rem; min-height: 2rem; }
 .paper-meta, .paper-license { color: var(--muted); font-size: .875rem; }
 .paper-license { font-size: .8125rem; }
 .paper-license a { display: inline-block; padding-block: .3125rem; }
@@ -43,9 +42,13 @@
   padding: 2.75rem; border-radius: 1.625rem; background: var(--wash);
 }
 .research-latest .paper-thumb { border-radius: 1.125rem; }
+/* The title link covers the whole card, so a click anywhere opens the post. */
+.research-latest, .research-list li { position: relative; }
+:is(.research-latest h2, .research-list h3) a::after { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; }
+.research-latest:hover h2 a, .research-list li:hover h3 a { color: var(--blue); }
 .research-label { color: var(--muted); font-size: .9375rem; font-weight: 650; }
 .research-latest h2 { margin-top: .5rem; font-size: clamp(1.5625rem, 2.9vw, 2.5625rem); font-weight: 780; letter-spacing: -.045em; line-height: 1.3; text-wrap: balance; }
-.research-answer { margin-block: .75rem; font-size: 1.125rem; }
+.research-answer { margin-block: .75rem .875rem; font-size: 1.125rem; }
 .research-earlier { margin-top: 3rem; }
 .research-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.5rem; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .research-list li { display: grid; grid-template-columns: 13rem minmax(0, 1fr); align-items: center; gap: 1.5rem; padding-block: 1.25rem; border-bottom: 1px solid var(--rule); }
