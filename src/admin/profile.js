@@ -2,6 +2,9 @@ import { instagramUrl, solvedAcProfileUrl } from '../lib/profile-social.js';
 import { profileFile } from './repository.js';
 import { imageUrl, inputImage, publicPath } from './presentation.js';
 
+// Oldest first, like the public page. An activity without a date stays at the end.
+const byDate = (a, b) => (a.date || '9999').localeCompare(b.date || '9999');
+
 export function startProfileEditor(root, profile, repo) {
   const form = root.querySelector('.profile-form');
   const fields = Object.fromEntries([...form.querySelectorAll('[data-profile-field]')].map(
@@ -21,6 +24,17 @@ export function startProfileEditor(root, profile, repo) {
   let year;
   let committed = false;
   const originalActivities = new WeakMap();
+  const activityDate = (item) => ({ date: item.querySelector('[data-event-field="date"]').value });
+  let pressing = false;
+  document.addEventListener('mousedown', () => { pressing = true; }, true);
+  document.addEventListener('mouseup', () => { pressing = false; }, true);
+
+  // The other rows are already in order, so only the edited one moves, and only after the editor has left it.
+  function placeActivity(item) {
+    if (!item.isConnected || item.contains(document.activeElement)) return;
+    const next = [...activities.children].find((other) => other !== item && byDate(activityDate(other), activityDate(item)) > 0);
+    if (item.nextElementSibling !== (next ?? null)) activities.insertBefore(item, next ?? null);
+  }
 
   function addActivity(activity = {}) {
     const item = template.content.firstElementChild.cloneNode(true);
@@ -32,6 +46,12 @@ export function startProfileEditor(root, profile, repo) {
       item.querySelector('strong').textContent = inputs[1].value.trim() || '활동명';
     }
     item.addEventListener('input', updateLabel);
+    item.addEventListener('focusout', () => {
+      const place = () => setTimeout(placeActivity, 0, item);
+      // Moving a row while the mouse is down would make the click miss its target.
+      if (pressing) document.addEventListener('mouseup', place, { once: true });
+      else place();
+    });
     item.querySelector('[data-remove-activity]').addEventListener('click', () => {
       item.remove();
       render();
@@ -50,7 +70,7 @@ export function startProfileEditor(root, profile, repo) {
         ...Object.fromEntries([...item.querySelectorAll('[data-event-field]')].map(
           (field) => [field.dataset.eventField, field.value.trim()],
         )),
-      })),
+      })).sort(byDate),
     };
   }
 
@@ -120,7 +140,7 @@ export function startProfileEditor(root, profile, repo) {
     }
     const timeline = root.querySelector('[data-public-activities]');
     timeline.replaceChildren();
-    const items = data.activities.filter((item) => year && item.date.startsWith(year + '-')).sort((a, b) => a.date.localeCompare(b.date));
+    const items = data.activities.filter((item) => year && item.date.startsWith(year + '-'));
     for (const item of items) {
       const entry = document.createElement('li');
       const date = document.createElement('time');
@@ -141,7 +161,7 @@ export function startProfileEditor(root, profile, repo) {
   }
 
   for (const [name, input] of Object.entries(fields)) input.value = profile[name] ?? '';
-  for (const activity of profile.activities ?? []) addActivity(activity);
+  for (const activity of (profile.activities ?? []).toSorted(byDate)) addActivity(activity);
   form.addEventListener('input', render);
   form.addEventListener('submit', (event) => { event.preventDefault(); button.click(); });
 
