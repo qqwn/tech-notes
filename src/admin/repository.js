@@ -7,7 +7,8 @@ const branchName = 'main';
 const branchRef = 'refs/heads/' + branchName;
 const changedMessage = '그 사이 저장소가 변경됐습니다. 편집 내용을 보관하고 새로 열어 변경을 확인하세요.';
 const noteChangedMessage = '편집하는 동안 같은 글이 변경됐습니다. 입력한 내용을 복사하고 글을 다시 열어 변경을 확인하세요.';
-const notesDirectory = 'src/content/notes/';
+const contentDirectory = 'src/content/';
+const notesDirectory = contentDirectory + 'notes/';
 export const categoriesFile = 'src/data/categories.json';
 export const profileFile = 'src/data/profile.json';
 
@@ -81,8 +82,8 @@ export function writeNote({ data, body }) {
   return '---\n' + stringify(data, { schema: 'yaml-1.1' }) + '---\n\n' + body.trimEnd() + '\n';
 }
 
-export function noteFile(id) {
-  return notesDirectory + id + '.md';
+export function noteFile(id, kind = 'notes') {
+  return contentDirectory + kind + '/' + id + '.md';
 }
 
 function encodeBytes(bytes) {

@@ -5,6 +5,7 @@ import { session } from './session.js';
 import { imageFromDraft, imageToDraft, publicPath, showCommit } from './presentation.js';
 import { startBlocks } from './blocks.js';
 import { startNoteSettings } from './note-settings.js';
+import { startPaperFields } from './paper-fields.js';
 import { createWidePicker } from './wide-picker.js';
 import { startProfileEditor } from './profile.js';
 
@@ -16,10 +17,11 @@ const text = (selector, value) => {
 const settings = new URLSearchParams(location.search);
 const requestedId = settings.get('note');
 const mode = settings.get('action');
+const kind = settings.get('kind') === 'research' ? 'research' : 'notes';
 const returnUrl = new URL(settings.get('from') || publicPath(), location.origin);
 const returnPath = returnUrl.origin === location.origin && returnUrl.pathname.startsWith(publicPath()) &&
   !returnUrl.pathname.startsWith(publicPath('admin/')) ? returnUrl.pathname : publicPath();
-const draftKey = 'tech-notes.draft.' + (settings.get('category') || 'new');
+const draftKey = 'tech-notes.draft.' + (kind === 'research' ? 'research' : settings.get('category') || 'new');
 
 export function startEditor() {
   const root = document.getElementById('tn-flow-editor');
@@ -36,11 +38,11 @@ export function startEditor() {
     try {
       const repo = await openRepository();
       const isProfile = mode === 'profile';
-      if (mode === 'edit' && (!requestedId || !repo.notes.some(({ path }) => path === noteFile(requestedId)))) {
+      if (mode === 'edit' && (!requestedId || !repo.paths.has(noteFile(requestedId, kind)))) {
         throw new Error('수정할 글을 찾을 수 없습니다.');
       }
       const data = JSON.parse(await repo.read(isProfile ? profileFile : categoriesFile));
-      const note = mode === 'edit' ? readNote(await repo.read(noteFile(requestedId))) : null;
+      const note = mode === 'edit' ? readNote(await repo.read(noteFile(requestedId, kind))) : null;
       for (const panel of root.querySelectorAll('[data-admin-panel]')) {
         panel.hidden = panel.dataset.adminPanel !== (isProfile ? 'profile' : 'article');
       }
@@ -101,12 +103,21 @@ function startWriter(root, { categories, repo, note }) {
   });
   settingsPanel.load(note?.data.thumbnail);
   const originalThumbnail = settingsPanel.value();
+  const paperRoot = root.querySelector('[data-paper-fields]');
+  const paperPanel = kind === 'research' ? startPaperFields(paperRoot) : undefined;
+  if (paperPanel) {
+    paperPanel.load(note?.data);
+    paperRoot.hidden = false;
+    for (const part of root.querySelectorAll('[data-note-only]')) part.hidden = true;
+    fields.title.placeholder = '논문을 읽고 답한 질문을 입력하세요';
+    fields.summary.placeholder = '질문의 답을 한 줄로 입력하세요';
+  }
 
   for (const { id, name } of categories) fields.category.add(new Option(name, id));
   if (note) {
     fields.title.value = note.data.title;
     fields.summary.value = note.data.summary;
-    fields.category.value = note.data.category;
+    fields.category.value = note.data.category ?? '';
     saveDraft.hidden = true;
     publish.textContent = '저장';
     publish.parentElement.hidden = true;
@@ -119,7 +130,8 @@ function startWriter(root, { categories, repo, note }) {
         for (const [key, field] of Object.entries(fields)) field.value = draft[key] ?? field.value;
         initialBody = draft.body ?? '';
         bodyImages = (draft.bodyImages ?? []).map(imageFromDraft);
-        settingsPanel.fromDraft(draft);
+        if (paperPanel) paperPanel.fromDraft(draft);
+        else settingsPanel.fromDraft(draft);
         status.textContent = '이 브라우저에 저장한 초안을 불러왔습니다.';
       }
     } catch {
@@ -128,7 +140,7 @@ function startWriter(root, { categories, repo, note }) {
   }
 
   const categoryPicker = createWidePicker(root.querySelector('[data-category-picker]'), {
-    label: '카테고리', options: Array.from(fields.category.options, ({ value, text }) => ({ key: value, label: text })),
+    label: '공부 분야', options: Array.from(fields.category.options, ({ value, text }) => ({ key: value, label: text })),
     value: fields.category.value, compact: true,
     onChange(value) {
       fields.category.value = value;
@@ -171,7 +183,7 @@ function startWriter(root, { categories, repo, note }) {
 
   function values() {
     const values = Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value]));
-    return { ...values, body: bodyEditor.value(), thumbnail: settingsPanel.value() };
+    return { ...values, body: bodyEditor.value(), ...(!paperPanel && { thumbnail: settingsPanel.value() }) };
   }
 
   for (const field of [fields.title, fields.category, fields.summary]) {
@@ -194,7 +206,7 @@ function startWriter(root, { categories, repo, note }) {
     showDraftSaved(false);
     setBusy(true);
     try {
-      const draft = { ...values(), ...await settingsPanel.toDraft() };
+      const draft = { ...values(), ...await (paperPanel ?? settingsPanel).toDraft() };
       draft.bodyImages = await Promise.all(bodyEditor.images().map(imageToDraft));
       localStorage.setItem(draftKey, JSON.stringify(draft));
       status.textContent = '';
@@ -211,31 +223,38 @@ function startWriter(root, { categories, repo, note }) {
     const valuesToSave = values();
     const title = valuesToSave.title.trim();
     const body = valuesToSave.body;
-    if (!title || !valuesToSave.category || !body.trim()) {
-      status.textContent = '제목, 카테고리, 본문을 입력하세요.';
+    if (!title || (!paperPanel && !valuesToSave.category) || !body.trim()) {
+      status.textContent = paperPanel ? '제목과 본문을 입력하세요.' : '제목, 공부 분야, 본문을 입력하세요.';
+      return;
+    }
+    const problem = paperPanel?.problem();
+    if (problem) {
+      status.textContent = problem;
       return;
     }
     setBusy(true);
     status.textContent = 'GitHub에 저장하는 중입니다.';
     try {
       const summary = valuesToSave.summary.trim() || title;
-      const data = { ...note?.data, title, summary, category: valuesToSave.category,
+      const data = { ...note?.data, title, summary, ...(!paperPanel && { category: valuesToSave.category }),
         published: note?.data.published || today() };
       if (note) data.updated = today();
       if (!note) data.draft = false;
-      if (!note || valuesToSave.thumbnail !== originalThumbnail) data.thumbnail = valuesToSave.thumbnail;
+      if (paperPanel) {
+        delete data.thumbnail;
+        Object.assign(data, paperPanel.value());
+      } else if (!note || valuesToSave.thumbnail !== originalThumbnail) data.thumbnail = valuesToSave.thumbnail;
       const slug = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
-      const id = requestedId && note ? requestedId : (slug || 'note') + '-' + crypto.randomUUID().slice(0, 8);
-      const changes = [{ path: noteFile(id), text: writeNote({ data, body }) }];
-      const upload = settingsPanel.image();
-      if (upload) changes.push({ path: 'public/' + upload.path, file: upload.file });
-      for (const { path, file } of bodyEditor.images()) changes.push({ path: 'public/' + path, file });
-      const result = await repo.commit('docs(content): 글 ' + (note ? '수정' : '발행'), changes, [], { allowUnrelatedChanges: Boolean(note) });
+      const id = requestedId && note ? requestedId : (slug || (paperPanel ? 'paper' : 'note')) + '-' + crypto.randomUUID().slice(0, 8);
+      const changes = [{ path: noteFile(id, kind), text: writeNote({ data, body }) }];
+      const thumbnails = paperPanel ? paperPanel.images() : [settingsPanel.image()].filter(Boolean);
+      for (const { path, file } of [...thumbnails, ...bodyEditor.images()]) changes.push({ path: 'public/' + path, file });
+      const result = await repo.commit('docs(content): ' + (paperPanel ? '리서치 글 ' : '글 ') + (note ? '수정' : '발행'), changes, [], { allowUnrelatedChanges: Boolean(note) });
       committed = true;
       if (!note) {
         try { localStorage.removeItem(draftKey); } catch { /* The commit already succeeded. */ }
       }
-      showCommit(status, result, publicPath('notes/' + id.split('/').map(encodeURIComponent).join('/') + '/'));
+      showCommit(status, result, publicPath(kind + '/' + id.split('/').map(encodeURIComponent).join('/') + '/'));
     } catch (error) {
       status.textContent = error.message;
     } finally {
@@ -259,9 +278,9 @@ function startWriter(root, { categories, repo, note }) {
     try {
       if (note) {
         status.textContent = 'GitHub에서 글을 삭제하는 중입니다.';
-        await repo.commit('docs(content): 글 삭제', [], [noteFile(requestedId)], { allowUnrelatedChanges: true });
+        await repo.commit('docs(content): 글 삭제', [], [noteFile(requestedId, kind)], { allowUnrelatedChanges: true });
         committed = true;
-        location.assign(publicPath('posts/'));
+        location.assign(publicPath(paperPanel ? 'research/' : 'posts/'));
       } else {
         localStorage.removeItem(draftKey);
         fields.title.value = '';
@@ -271,6 +290,7 @@ function startWriter(root, { categories, repo, note }) {
         categoryPicker.refresh(fields.category.value);
         bodyEditor.clear();
         settingsPanel.load();
+        paperPanel?.load();
         status.textContent = '초안을 삭제했습니다.';
       }
     } catch (error) {

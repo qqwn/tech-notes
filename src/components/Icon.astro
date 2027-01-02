@@ -9,7 +9,7 @@ const paths = {
   linkedin: 'M5 9v10M5 5v.01M10 19V9m0 3a4 4 0 0 1 8 0v7',
   instagram: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm9 9a4 4 0 1 0-8 0 4 4 0 0 0 8 0Zm1.5-5.5h.01',
 };
-const files = import.meta.glob('/node_modules/lucide-static/icons/{folder,book,code,cpu,database,graduation-cap,bot,pencil,square-pen,ellipsis,plus,image,trash-2,arrow-up-right,chevron-down,shield-check}.svg', { eager: true, query: '?raw', import: 'default' });
+const files = import.meta.glob('/node_modules/lucide-static/icons/{folder,book,code,cpu,database,graduation-cap,bot,pencil,square-pen,ellipsis,plus,image,trash-2,arrow-up-right,arrow-left,chevron-down,chevron-left,chevron-right,shield-check}.svg', { eager: true, query: '?raw', import: 'default' });
 const svg = files['/node_modules/lucide-static/icons/' + name + '.svg'];
 const path = paths[name as keyof typeof paths];
 ---

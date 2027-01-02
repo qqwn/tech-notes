@@ -3,20 +3,36 @@
 .post-list--cards {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: .875rem;
+  gap: clamp(.75rem, 1.4vw, 1.25rem);
 }
 
 @container (min-width: 18rem) {
   .post-list--cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@container (min-width: 29rem) {
+@container (min-width: 42rem) {
   .post-list--cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@container (min-width: 38rem) {
+@container (min-width: 62rem) {
   .post-list--cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* The home page follows the window instead, so the number of cards in a row stays the same when the profile moves in. */
+@media (min-width: 760px) {
+  .home-posts .post-list--cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1300px) {
+  .home-posts .post-list--cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1740px) {
+  .home-posts .post-list--cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.post-list--cards.shelf-list { display: flex; }
+.shelf-list .post-card { width: 23rem; }
 
 .post-card {
   --post-tint: #eaf1ff;
@@ -36,11 +52,11 @@ a.post-card:hover, a.post-card:focus-visible {
 a.post-card:is(:hover, :focus-visible) .post-title { color: var(--blue); }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a.post-card {
+  a:is(.post-card, .research-card) {
     transition: transform 150ms ease-in, box-shadow 180ms ease-out, border-color 180ms ease-out;
   }
 
-  .post-list--cards > li:hover > a.post-card, a.post-card:focus-visible {
+  li:hover > a:is(.post-card, .research-card), a:is(.post-card, .research-card):focus-visible {
     transform: translateY(-8px);
     box-shadow: 0 8px 20px rgb(31 52 84 / 10%);
   }
@@ -57,17 +73,27 @@ a.post-card:is(:hover, :focus-visible) .post-title { color: var(--blue); }
   grid-template-rows: auto auto 1fr auto;
   grid-template-columns: minmax(0, 1fr) auto;
   flex: 1;
-  padding: .625rem .75rem .6875rem;
+  padding: .6875rem .75rem;
   border-radius: 0 0 .8125rem .8125rem;
   background: linear-gradient(180deg, color-mix(in srgb, var(--post-tint) 50%, white), white 94%);
 }
 
 .post-card :is(.post-category, .post-title, .post-summary) { grid-column: 1 / -1; }
-.post-card .post-category { margin-bottom: .1875rem; color: var(--post-accent); font-size: .6875rem; font-weight: 730; }
+.post-card .post-category { margin-bottom: .1875rem; color: var(--post-accent); font-size: .75rem; font-weight: 730; }
 .post-card .post-title { font-size: 1rem; font-weight: 760; letter-spacing: -.034em; line-height: 1.34; }
-.post-card .post-summary { margin-top: .3125rem; font-size: .75rem; line-height: 1.55; }
-.post-card .post-meta { grid-row: 4; margin-top: .5625rem; gap: .125rem .3125rem; font-size: .6875rem; }
+.post-card .post-summary { margin-top: .3125rem; font-size: .8125rem; line-height: 1.55; }
+.post-card .post-meta { grid-row: 4; margin-top: .5625rem; gap: .125rem .3125rem; font-size: .75rem; }
 .post-card .post-meta time { white-space: nowrap; }
 .post-card .post-meta > :not(:first-child)::before { margin-inline-end: .3125rem; }
 .post-card-arrow { grid-row: 4; grid-column: 2; align-self: end; display: inline-flex; color: var(--blue); }
 .post-card-arrow .icon { flex-basis: .875rem; width: .875rem; height: .875rem; }
+
+@media (min-width: 760px) {
+  .post-card .post-copy { padding: .875rem 1rem; }
+  .post-card .post-title { font-size: 1.0625rem; }
+  .post-card .post-summary { font-size: .84375rem; }
+}
+
+@media (max-width: 618px) {
+  .shelf-list .post-card { width: 13.75rem; }
+}

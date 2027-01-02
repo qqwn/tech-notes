@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+import { paperMeta } from '../lib/paper.js';
+
+const { paper, license = false } = Astro.props;
+---
+<p class="paper-source">
+  {paper.url
+    ? <a href={paper.url} target="_blank" rel="noopener" aria-label={paper.title + ' 원문, 새 탭에서 열기'}><span>{paper.title}</span><Icon name="arrow-up-right" /></a>
+    : <span>{paper.title}</span>}
+</p>
+{paperMeta(paper) && <p class="paper-meta">{paperMeta(paper)}</p>}
+{license && paper.image && paper.license && (
+  <p class="paper-license"><a href={paper.licenseUrl} target="_blank" rel="noopener license">첫 장 이미지 {paper.license}, 윗부분만 잘라 사용</a></p>
+)}

@@ -1,22 +1,18 @@
 ---
 import ManageLink from '../../components/ManageLink.astro';
 import Base from '../../layouts/Base.astro';
-import Icon from '../../components/Icon.astro';
 import PostList from '../../components/PostList.astro';
+import Shelf from '../../components/Shelf.astro';
 import categories from '../../data/categories.json';
 import { categoryPath, getNotes } from '../../lib/blog';
 
 const notes = await getNotes();
 ---
-<Base title="카테고리" section="categories">
-  <div class="page-actions"><h1 class="page-title">카테고리</h1><button type="button" class="manage-action category-mobile" data-owner data-category-mobile aria-controls="blog-sidebar" aria-expanded="false" hidden>카테고리 관리</button><ManageLink /></div>
+<Base title="공부 분야" section="categories" sidebar>
+  <div class="page-actions"><h1 class="page-title">공부 분야</h1><button type="button" class="manage-action category-mobile" data-owner data-category-mobile aria-controls="blog-sidebar" aria-expanded="false" hidden>공부 분야 관리</button><ManageLink /></div>
   {categories.map(({ id, name, icon }) => (
-    <section class="category-preview" aria-label={name}>
-      <div class="section-heading">
-        <h2><a href={categoryPath(id)}><Icon name={icon} />{name}</a></h2>
-        <a class="text-link" href={categoryPath(id)} aria-label={name + ' 글 전체 보기'}>전체 보기</a>
-      </div>
-      <PostList notes={notes.filter(({ data }) => data.category === id).slice(0, 4)} cards />
-    </section>
+    <Shelf id={'category-' + id} class="category-preview" title={name} href={categoryPath(id)} {icon}>
+      <PostList notes={notes.filter(({ data }) => data.category === id)} cards shelf />
+    </Shelf>
   ))}
 </Base>

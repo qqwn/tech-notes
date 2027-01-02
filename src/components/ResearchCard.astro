@@ -1,0 +1,12 @@
+---
+import { researchPath } from '../lib/research';
+
+const { entry: { id, data } } = Astro.props;
+---
+<li>
+  <a class="research-card" href={researchPath(id)}>
+    {data.paper.venue && <span class="research-card-venue">{data.paper.venue}</span>}
+    <strong>{data.title}</strong>
+    <span class="research-card-paper">{data.paper.title}{data.example && <span> · 예시 글</span>}</span>
+  </a>
+</li>

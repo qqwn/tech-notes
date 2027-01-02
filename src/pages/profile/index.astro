@@ -12,7 +12,7 @@ const solvedAcTier = await getSolvedAcTier(solvedAcHandle);
 const byYear = Object.groupBy(profile.activities, ({ date }) => date.slice(0, 4));
 const years = Object.keys(byYear).sort();
 ---
-<Base title="프로필" section="profile" sidebar={false}>
+<Base title="프로필" section="profile" layout="narrow">
   <p data-profile-publish-status role="status" hidden>프로필을 저장했습니다. 배포가 끝나면 새 내용이 자동으로 표시됩니다.</p>
   <div class="page-actions" data-profile-revision={revision}><Profile placement="detail" {solvedAcHandle} {solvedAcTier} /><ManageLink action="profile" /></div>
   {!!years.length && (

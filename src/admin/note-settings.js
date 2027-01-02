@@ -125,12 +125,12 @@ export function startNoteSettings(root, { current, onError }) {
     const category = categories.find((item) => item.id === draft.category);
     listPreview.replaceChildren();
     const title = document.createElement('h2');
-    title.textContent = view === 'all' ? '전체 글' : category?.name || '카테고리 목록';
+    title.textContent = view === 'all' ? '공부 기록' : category?.name || '공부 분야 목록';
     const previewStatus = document.createElement('p');
     previewStatus.setAttribute('role', 'status');
     listPreview.append(title, previewStatus);
     if (view === 'category' && !category) {
-      previewStatus.textContent = '편집 화면에서 카테고리를 선택하세요.';
+      previewStatus.textContent = '편집 화면에서 공부 분야를 선택하세요.';
       return;
     }
     const list = document.createElement('ul');

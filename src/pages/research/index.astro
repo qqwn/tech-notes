@@ -1,0 +1,41 @@
+---
+import ManageLink from '../../components/ManageLink.astro';
+import PaperSource from '../../components/PaperSource.astro';
+import PaperThumb from '../../components/PaperThumb.astro';
+import Base from '../../layouts/Base.astro';
+import { getResearch, researchPath } from '../../lib/research';
+
+const [latest, ...earlier] = await getResearch();
+---
+<Base title="리서치" section="research" description="논문을 읽고 질문에 답한 기록입니다.">
+  <div class="page-actions"><h1 class="page-title">리서치</h1><ManageLink kind="research" /></div>
+  {latest ? (
+    <section class="research-latest" aria-labelledby="latest-title">
+      <div>
+        <p class="research-label">최근에 리뷰한 논문</p>
+        <h2 id="latest-title"><a href={researchPath(latest.id)}>{latest.data.title}</a></h2>
+        <p class="research-answer">{latest.data.summary}</p>
+        <PaperSource paper={latest.data.paper} license={!latest.data.thumbnail} />
+        {latest.data.example && <p class="paper-meta">예시 글</p>}
+      </div>
+      <a href={researchPath(latest.id)} tabindex="-1" aria-hidden="true"><PaperThumb paper={latest.data.paper} thumbnail={latest.data.thumbnail} /></a>
+    </section>
+  ) : <p class="empty-state">아직 리뷰한 논문이 없습니다.</p>}
+  {!!earlier.length && (
+    <section class="research-earlier" aria-labelledby="earlier-title">
+      <div class="section-heading"><h2 id="earlier-title">이전에 읽은 논문</h2></div>
+      <ul class="research-list" role="list">
+        {earlier.map(({ id, data }) => (
+          <li>
+            <a href={researchPath(id)} tabindex="-1" aria-hidden="true"><PaperThumb paper={data.paper} thumbnail={data.thumbnail} /></a>
+            <div>
+              <h3><a href={researchPath(id)}>{data.title}</a></h3>
+              <PaperSource paper={data.paper} license={!data.thumbnail} />
+              {data.example && <p class="paper-meta">예시 글</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>

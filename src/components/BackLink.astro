@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+
+const { href, label } = Astro.props;
+---
+<nav class="breadcrumb" aria-label="뒤로 가기">
+  <a {href} aria-label={label + ' 목록으로 돌아가기'}><Icon name="arrow-left" />{label}</a>
+</nav>

@@ -63,18 +63,44 @@ export function bindHomeProfile() {
   const dock = document.querySelector('[data-home-sidebar-profile]');
   if (!hero || !dock) return;
   const stage = hero.closest('.stage--home');
+  const main = hero.parentElement;
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 
   function updateProfileDock() {
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const threshold = Math.min(88, scrollable);
-    const docked = window.scrollY > 0 && window.scrollY >= threshold - 1 && !hero.contains(document.activeElement);
+    const wasDocked = stage.hasAttribute('data-profile-docked');
+    // The gap between the two distances keeps the profile from flickering at the boundary.
+    const docked = window.scrollY >= rem() * (wasDocked ? 7 : 11) && !hero.contains(document.activeElement);
+    if (docked === wasDocked) return;
+    // Cards get shorter beside the docked profile. Keeping the height stops the page from jumping.
+    main.style.minHeight = docked ? main.offsetHeight + 'px' : '';
     stage.toggleAttribute('data-profile-docked', docked);
     hero.inert = docked;
     dock.inert = !docked;
   }
 
   window.addEventListener('scroll', updateProfileDock, { passive: true });
-  window.addEventListener('resize', updateProfileDock);
+  window.addEventListener('resize', () => {
+    main.style.minHeight = '';
+    updateProfileDock();
+  });
   window.addEventListener('pageshow', updateProfileDock);
   updateProfileDock();
+}
+
+export function bindShelves() {
+  for (const shelf of document.querySelectorAll('[data-shelf]')) {
+    const track = shelf.querySelector('[data-shelf-track]');
+    const list = track.querySelector('ul');
+    const buttons = shelf.querySelectorAll('[data-shelf-move]');
+    if (!list) continue;
+    for (const button of buttons) button.addEventListener('click', () => {
+      const [first, second] = list.children;
+      const step = second ? second.offsetLeft - first.offsetLeft : track.clientWidth;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollBy({ left: step * Number(button.dataset.shelfMove), behavior: calm ? 'auto' : 'smooth' });
+    });
+    new ResizeObserver(() => {
+      for (const button of buttons) button.hidden = track.scrollWidth <= track.clientWidth + 1;
+    }).observe(track);
+  }
 }

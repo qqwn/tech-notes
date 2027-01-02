@@ -1,0 +1,21 @@
+---
+import './paper-fields.css';
+import PaperThumb from '../components/PaperThumb.astro';
+const { hidden = false } = Astro.props;
+---
+<section class="paper-fields" data-paper-fields aria-label="논문 정보" {hidden}>
+  <div class="paper-fields-preview"><PaperThumb /></div>
+  <div class="paper-fields-form">
+    <label class="paper-field"><span>논문 링크</span>
+      <input type="url" maxlength="300" data-paper-field="url" placeholder="https://arxiv.org/abs/…" autocomplete="off"></label>
+    <label class="paper-field"><span>논문 제목</span><input type="text" maxlength="300" data-paper-field="title"></label>
+    <label class="paper-field"><span>저자</span><input type="text" maxlength="200" data-paper-field="authors"></label>
+    <label class="paper-field"><span>학회와 연도</span><input type="text" maxlength="60" data-paper-field="venue" placeholder="ACL 2016"></label>
+    <div class="paper-thumb-options" role="group" aria-label="썸네일">
+      <button type="button" data-paper-thumb-mode="cover" aria-pressed="true">자동 표지</button>
+      <button type="button" data-paper-thumb-mode="page" aria-pressed="false" hidden>논문 첫 장</button>
+      <label class="upload">이미지 업로드<input type="file" data-paper-image accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label="썸네일 이미지 업로드"></label>
+    </div>
+    <p class="paper-fields-status" data-paper-status role="status"></p>
+  </div>
+</section>

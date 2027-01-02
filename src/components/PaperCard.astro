@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import PaperThumb from './PaperThumb.astro';
+import { paperMeta, sourceLabel } from '../lib/paper.js';
+
+const { paper, thumbnail } = Astro.props;
+---
+<div class="paper-card-block" data-paper-card>
+  <a class="paper-card" href={paper.url} target="_blank" rel="noopener">
+    <PaperThumb {paper} {thumbnail} />
+    <span class="paper-card-copy">
+      <span class="paper-card-label">읽은 논문</span>
+      <strong data-paper-title>{paper.title}</strong>
+      <span class="paper-meta" data-paper-meta>{paperMeta(paper)}</span>
+      <span class="paper-card-link" data-paper-link hidden={!paper.url}><span>{sourceLabel(paper.url)}</span><Icon name="arrow-up-right" /></span>
+    </span>
+  </a>
+  <p class="paper-license" data-paper-license hidden={Boolean(thumbnail) || !paper.image || !paper.license}>
+    <a href={paper.licenseUrl} target="_blank" rel="noopener license">첫 장 이미지 <span>{paper.license}</span>, 윗부분만 잘라 사용</a>
+  </p>
+</div>

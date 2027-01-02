@@ -1,11 +1,13 @@
 ---
 import Icon from '../components/Icon.astro';
+import { siteName } from '../lib/site.js';
 import NoteBody from './NoteBody.astro';
 import NoteDelete from './NoteDelete.astro';
 import NoteSettings from './NoteSettings.astro';
+import PaperFields from './PaperFields.astro';
 ---
 <div id="tn-flow-editor" lang="ko" hidden>
-<section class="writer" aria-label="tech-notes 관리">
+<section class="writer" aria-label={siteName + ' 관리'}>
     <header class="mast" data-admin-panel="profile" hidden>
       <div class="mast-inner">
         <nav class="admin-nav" aria-label="관리 메뉴" data-admin-panel="profile" hidden>
@@ -19,8 +21,8 @@ import NoteSettings from './NoteSettings.astro';
     </div>
     <div class="admin-post" data-admin-panel="article">
       <div class="post-editor">
-        <div class="entry-category">
-          <select data-field="category" hidden><option value="">카테고리 선택</option></select>
+        <div class="entry-category" data-note-only>
+          <select data-field="category" hidden><option value="">공부 분야 선택</option></select>
           <div data-category-picker></div>
         </div>
         <div class="title-line">
@@ -46,10 +48,10 @@ import NoteSettings from './NoteSettings.astro';
             <h2>목차</h2>
             <ul data-outline></ul>
           </nav>
-          <div class="prose"><NoteBody /></div>
+          <div class="article-body"><PaperFields hidden /><div class="prose"><NoteBody /></div></div>
         </div>
         <NoteDelete />
-        <NoteSettings />
+        <div data-note-only><NoteSettings /></div>
       </div>
     </div>
     <section class="work profile-work" data-admin-panel="profile" hidden>
@@ -89,20 +91,20 @@ import NoteSettings from './NoteSettings.astro';
             <button class="pill" type="button" data-profile-view="detail" aria-pressed="false">상세 프로필</button>
           </div>
           <div class="profile-window">
-            <div class="mini-mast"><b class="brand">tech-notes</b><span class="mini-page" data-preview-label>홈</span></div>
+            <div class="mini-mast"><b class="brand">{siteName}</b><span class="mini-page" data-preview-label>홈</span></div>
             <div class="preview-page" data-preview-page="home">
               <div class="profile-card profile-home">
                 <span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span>
                 <div><strong class="profile-name" data-profile-output="name"></strong><p class="profile-meta" data-profile-output="bio"></p><div class="public-links" data-public-links></div></div>
               </div>
-              <div class="mini-feed"><h3>전체 글</h3></div>
+              <div class="mini-feed"><h3>공부 기록</h3></div>
             </div>
             <div class="preview-page" data-preview-page="sidebar" hidden>
               <div class="profile-card profile-side">
                 <div class="profile-identity"><span class="profile-avatar"><span aria-hidden="true" data-photo-initial></span><img alt="프로필 사진" data-photo-image hidden></span><strong class="profile-name" data-profile-output="name"></strong></div>
                 <div class="public-links" data-public-links></div>
               </div>
-              <div class="mini-feed side-feed"><h3>전체 글</h3></div>
+              <div class="mini-feed side-feed"><h3>공부 기록</h3></div>
             </div>
             <div class="preview-page" data-preview-page="detail" hidden>
               <div class="profile-card profile-detail">

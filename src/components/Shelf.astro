@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+
+const { id, title, href, icon, class: extra = '' } = Astro.props;
+---
+<section class:list={['shelf', extra]} aria-labelledby={id} data-shelf>
+  <div class="section-heading">
+    <h2 id={id}>{icon ? <a {href}><Icon name={icon} />{title}</a> : title}</h2>
+    <div class="shelf-tools">
+      <a class="text-link" {href} aria-label={title + ' 전체 보기'}>전체 보기</a>
+      <button type="button" class="shelf-button" data-shelf-move="-1" aria-label={title + ' 이전 글'} hidden><Icon name="chevron-left" /></button>
+      <button type="button" class="shelf-button" data-shelf-move="1" aria-label={title + ' 다음 글'} hidden><Icon name="chevron-right" /></button>
+    </div>
+  </div>
+  <div class="shelf-track" data-shelf-track><slot /></div>
+</section>

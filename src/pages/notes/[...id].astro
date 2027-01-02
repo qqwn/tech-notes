@@ -1,13 +1,10 @@
 ---
-import { createHash } from 'node:crypto';
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
-import ManageLink from '../../components/ManageLink.astro';
+import NoteArticle from '../../components/NoteArticle.astro';
 import Base from '../../layouts/Base.astro';
-import NoteBody from '../../admin/NoteBody.astro';
-import NoteDelete from '../../admin/NoteDelete.astro';
-import NoteSettings from '../../admin/NoteSettings.astro';
-import { categoryPath, formatDate, getCategory, getNotes, notePath } from '../../lib/blog';
+import { categoryPath, getCategory, getNotes, notePath } from '../../lib/blog';
+import { shareImagePath } from '../../lib/share-image';
 
 export const getStaticPaths = (async () => {
   const notes = await getNotes();
@@ -18,63 +15,12 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { note, categoryNotes } = Astro.props;
-const { data } = note;
 const { Content, headings } = await render(note);
-const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
-const category = getCategory(data.category);
-// Messengers cache images by address, so a new thumbnail needs a new one.
-const imageVersion = createHash('sha256').update(data.thumbnail ?? '').digest('hex').slice(0, 8);
+const category = getCategory(note.data.category);
 const index = categoryNotes.findIndex(({ id }) => id === note.id);
-const previous = categoryNotes[index - 1];
-const next = categoryNotes[index + 1];
 ---
-<Base title={data.title} description={data.summary} currentCategory={category.id} headerWrite article shareImage={'og/notes/' + note.id + '.jpg?v=' + imageVersion}>
-  <article data-note-id={note.id}>
-    <nav class="breadcrumb" aria-label="현재 위치"><a href={categoryPath(category.id)}>{category.name}</a></nav>
-    <div class="page-actions">
-      <h1 class="page-title article-title">{data.title}</h1>
-      <ManageLink action="edit" note={note.id} />
-    </div>
-    <p class="article-summary">{data.summary}</p>
-    <div class="note-text-actions" role="group" aria-label="글 관리" data-note-edit-actions hidden>
-      <button type="button" class="note-text-action" data-note-save>저장</button>
-      <button type="button" class="note-text-action" data-note-delete>삭제</button>
-    </div>
-    <p class="article-edit-status" data-note-status role="status" hidden></p>
-    <NoteDelete />
-    <div class="article-meta post-meta">
-      <time datetime={data.published}>{formatDate(data.published)}</time>
-      {data.updated && <span>수정 <time datetime={data.updated}>{formatDate(data.updated)}</time></span>}
-      {data.example && <span>예시 글</span>}
-    </div>
-    <div class:list={['article-grid', { 'article-grid--single': !contents.length }]}>
-        <nav class="toc" aria-label="글 목차" hidden={!contents.length}>
-          <h2>목차</h2>
-          <ul data-reading-outline>
-            {contents.map(({ slug, text, depth }) =>
-              <li class:list={[{ 'toc-nested': depth === 3 }]}><a href={'#' + slug}>{text}</a></li>
-            )}
-          </ul>
-          <ul data-outline hidden></ul>
-        </nav>
-      <div class="prose">
-        <div data-note-content data-rendered-body={note.body}><Content /></div>
-        <NoteBody id="inline-note" hidden />
-      </div>
-    </div>
-    <NoteSettings hidden />
-    {(previous || next) && (
-      <nav class="article-navigation" aria-label="같은 카테고리의 글">
-        {previous && <a href={notePath(previous.id)}><span>이전 글</span><strong>{previous.data.title}</strong></a>}
-        {next && <a class="next-note" href={notePath(next.id)}><span>다음 글</span><strong>{next.data.title}</strong></a>}
-      </nav>
-    )}
-  </article>
+<Base title={note.data.title} description={note.data.summary} section="categories" layout="article" headerWrite="notes" article
+  shareImage={shareImagePath('notes', note.id, note.data.thumbnail)}>
+  <NoteArticle entry={note} {headings} back={{ href: categoryPath(category.id), label: category.name }} path={notePath}
+    previous={categoryNotes[index - 1]} next={categoryNotes[index + 1]}><Content /></NoteArticle>
 </Base>
-<script>
-  import { bindCodeCopy } from '../../admin/note-code.js';
-  import { bindNoteEditing } from '../../admin/note-edit-entry.js';
-  bindNoteEditing();
-
-  bindCodeCopy(document.querySelector('[data-note-content]'));
-</script>

@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Editor from '../../admin/Editor.astro';
 import '../../admin/editor.css';
 ---
-<Base title="블로그 관리" headerWrite noindex pageEntry={false}>
+<Base title="블로그 관리" layout="article" noindex pageEntry={false}>
   <section class="admin-login" data-admin-login aria-labelledby="admin-login-title">
     <h1 id="admin-login-title" class="page-title">블로그 관리</h1>
     <button type="button" class="manage-action" data-login>GitHub로 로그인</button>

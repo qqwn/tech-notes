@@ -2,14 +2,23 @@
 import Base from '../layouts/Base.astro';
 import Profile from '../components/Profile.astro';
 import PostList from '../components/PostList.astro';
-import { getNotes } from '../lib/blog';
+import ResearchCard from '../components/ResearchCard.astro';
+import Shelf from '../components/Shelf.astro';
+import { getNotes, sitePath } from '../lib/blog';
+import { getResearch } from '../lib/research';
 
 const notes = await getNotes();
+const research = await getResearch();
 ---
-<Base home headerWrite>
+<Base home headerWrite="notes">
   <div data-home-profile><Profile /></div>
+  {!!research.length && (
+    <Shelf id="home-research" class="home-research" title="리서치" href={sitePath('research/')}>
+      <ul class="shelf-list" role="list">{research.map((entry) => <ResearchCard {entry} />)}</ul>
+    </Shelf>
+  )}
   <section class="home-posts" aria-labelledby="home-posts-heading">
-    <div class="section-heading"><h2 id="home-posts-heading">전체 글</h2></div>
+    <div class="section-heading"><h2 id="home-posts-heading">공부 기록</h2><span class="section-count">{notes.length}편</span></div>
     <PostList notes={notes} cards />
   </section>
 </Base>

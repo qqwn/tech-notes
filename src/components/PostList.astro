@@ -6,12 +6,13 @@ import PostListItem from './PostListItem.astro';
 interface Props {
   notes: CollectionEntry<'notes'>[];
   cards?: boolean;
+  shelf?: boolean;
 }
-const { notes, cards = false } = Astro.props;
+const { notes, cards = false, shelf = false } = Astro.props;
 ---
 {notes.length ? (
-  <div class:list={{ 'post-card-layout': cards }}>
-    <ul class:list={['post-list', { 'post-list--cards': cards }]} role="list">
+  <div class:list={{ 'post-card-layout': cards && !shelf }}>
+    <ul class:list={['post-list', { 'post-list--cards': cards, 'shelf-list': shelf }]} role="list">
       {notes.map(({ id, data }) => (
         <PostListItem post={data} href={notePath(id)} card={cards} category={cards ? getCategory(data.category) : undefined} />
       ))}

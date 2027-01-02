@@ -1,0 +1,23 @@
+---
+import { thumbnailPath } from '../lib/blog';
+import { shortTitle } from '../lib/paper.js';
+import '../styles/research.css';
+
+// An uploaded thumbnail comes first, then the paper's first page, then a cover made from its details.
+const { paper = {}, thumbnail = '' } = Astro.props;
+const title = paper.title ?? '';
+const kind = thumbnail ? 'upload' : paper.image ? 'page' : 'cover';
+---
+<span class="paper-thumb" data-paper-thumb data-kind={kind} aria-hidden="true">
+  <img class="paper-upload" src={thumbnail ? thumbnailPath(thumbnail) : undefined} alt="" loading="lazy" />
+  <span class="paper-sheet">
+    <img class="paper-page" src={paper.image ? thumbnailPath(paper.image) : undefined} alt="" loading="lazy" />
+    <span class="paper-cover">
+      <span class="paper-cover-venue">{paper.venue}</span>
+      <strong class="paper-cover-title">{title}</strong>
+      <strong class="paper-cover-title paper-cover-title--short">{shortTitle(title)}</strong>
+      <span class="paper-cover-authors">{paper.authors}</span>
+      <span class="paper-cover-lines"></span>
+    </span>
+  </span>
+</span>

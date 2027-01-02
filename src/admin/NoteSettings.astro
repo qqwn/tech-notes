@@ -22,8 +22,8 @@ const { hidden = false } = Astro.props;
       </details>
       <section class="list-preview" data-display-preview aria-label="목록 미리보기" hidden>
         <div class="preview-bar" role="group" aria-label="목록 종류">
-          <button class="pill" type="button" data-preview-mode="all" aria-pressed="true">전체 글</button>
-          <button class="pill" type="button" data-preview-mode="category" aria-pressed="false">카테고리 목록</button>
+          <button class="pill" type="button" data-preview-mode="all" aria-pressed="true">공부 기록</button>
+          <button class="pill" type="button" data-preview-mode="category" aria-pressed="false">공부 분야 목록</button>
         </div>
         <div class="post-card-layout" data-list-preview></div>
         <template data-list-card-template><PostListItem card /></template>

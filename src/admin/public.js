@@ -42,7 +42,7 @@ export function startPublicManagement() {
     panel.className = 'category-editor-panel';
     panel.replaceChildren(status);
     control.closest('.category-row, .category-toolbar').after(panel);
-    status.textContent = '카테고리를 불러오는 중입니다.';
+    status.textContent = '공부 분야를 불러오는 중입니다.';
   }
 
   function showMenu(control) {
@@ -104,7 +104,7 @@ export function startPublicManagement() {
       const stored = JSON.parse(await repo.read(api.categoriesFile));
       if (request !== requestId || !panel.isConnected) return;
       if (id && id !== 'add' && !stored.some((item) => item.id === id)) {
-        throw new Error('이 카테고리를 찾을 수 없습니다. 페이지를 새로고침해 주세요.');
+        throw new Error('이 공부 분야를 찾을 수 없습니다. 페이지를 새로고침해 주세요.');
       }
       const category = stored.find((item) => item.id === id);
       panel.replaceChildren();
@@ -121,13 +121,13 @@ export function startPublicManagement() {
 
       const form = document.createElement('form');
       const title = document.createElement('strong');
-      title.textContent = category ? category.name + ' 메뉴' : '카테고리 추가';
+      title.textContent = category ? category.name + ' 메뉴' : '공부 분야 추가';
       const name = document.createElement('input');
       name.name = 'category-name';
       name.required = true;
       name.maxLength = 40;
-      name.setAttribute('aria-label', '카테고리 이름');
-      name.placeholder = '카테고리 이름';
+      name.setAttribute('aria-label', '공부 분야 이름');
+      name.placeholder = '공부 분야 이름';
       name.value = category?.name ?? '';
 
       const icons = document.createElement('fieldset');
@@ -194,7 +194,7 @@ export function startPublicManagement() {
         event.preventDefault();
         const value = name.value.trim();
         if (!value || stored.some((item) => item.id !== id && item.name === value)) {
-          status.textContent = '새 이름을 입력하세요. 같은 이름의 카테고리가 이미 있을 수 있습니다.';
+          status.textContent = '새 이름을 입력하세요. 같은 이름의 공부 분야가 이미 있을 수 있습니다.';
           return;
         }
         const data = new FormData(form);
@@ -206,7 +206,7 @@ export function startPublicManagement() {
           const updated = category
             ? stored.map((item) => item === category ? { ...item, name: value, icon, color } : item)
             : [...stored, { id: 'category-' + crypto.randomUUID().slice(0, 12), name: value, icon, color }];
-          await save('docs(content): 카테고리 ' + (category ? '수정' : '추가'), updated);
+          await save('docs(content): 공부 분야 ' + (category ? '수정' : '추가'), updated);
         } catch (error) {
           status.textContent = error.message;
           busy(false);
@@ -226,7 +226,7 @@ export function startPublicManagement() {
       async function confirmDelete() {
         title.textContent = category.name + ' 삭제';
         form.replaceChildren(title, status);
-        status.textContent = '이 카테고리와 연결된 글을 확인하는 중입니다.';
+        status.textContent = '이 공부 분야와 연결된 글을 확인하는 중입니다.';
         try {
           const changes = [];
           for (let start = 0; start < repo.notes.length; start += 8) {
@@ -238,8 +238,8 @@ export function startPublicManagement() {
             }));
           }
           status.textContent = changes.length
-            ? '이 카테고리의 글 ' + changes.length + '편을 미분류로 이동합니다.'
-            : '이 카테고리에 속한 글이 없습니다.';
+            ? '이 공부 분야의 글 ' + changes.length + '편을 미분류로 이동합니다.'
+            : '이 공부 분야에 속한 글이 없습니다.';
           const remove = button('삭제 확인', async () => {
             busy(true);
             status.textContent = '삭제하는 중입니다.';
@@ -248,7 +248,7 @@ export function startPublicManagement() {
               if (changes.length && !items.some((item) => item.id === 'unassigned')) {
                 items.push({ id: 'unassigned', name: '미분류', icon: 'folder', color: nextCategoryColor(items) });
               }
-              await save('docs(content): 카테고리 삭제와 글 이동', items, changes);
+              await save('docs(content): 공부 분야 삭제와 글 이동', items, changes);
             } catch (error) {
               status.textContent = error.message;
               busy(false);
