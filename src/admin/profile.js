@@ -84,6 +84,7 @@ export function startProfileEditor(root, profile, repo) {
     }
     for (const element of root.querySelectorAll('[data-photo-initial]:not([data-saved-profile])')) {
       element.textContent = data.name.slice(0, 1);
+      element.hidden = Boolean(image);
     }
     removePhoto.hidden = !image;
     const publicLinks = [
