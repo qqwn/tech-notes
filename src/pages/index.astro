@@ -13,7 +13,7 @@ const research = await getResearch();
 <Base home headerWrite="notes">
   <div data-home-profile><Profile /></div>
   {!!research.length && (
-    <Shelf id="home-research" class="home-research" title="리서치" href={sitePath('research/')}>
+    <Shelf id="home-research" class="home-research" title="리서치" count={research.length} href={sitePath('research/')}>
       <ul class="shelf-list" role="list">{research.map((entry) => <ResearchCard {entry} />)}</ul>
     </Shelf>
   )}

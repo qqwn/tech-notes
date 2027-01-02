@@ -128,6 +128,7 @@ img { display: block; max-width: 100%; }
 .home-posts { margin-top: clamp(2.5rem, 4vw, 3.25rem); }
 .home-posts .section-heading { justify-content: start; gap: .5625rem; margin-bottom: .85rem; }
 .section-count { color: var(--muted); font-size: .9375rem; font-weight: 560; }
+.shelf .section-count { margin-inline: -.1875rem auto; }
 
 /* The profile moves beside the posts once the page is scrolled. A wide window has room for it in the margin. */
 .stage--home { display: grid; grid-template-columns: 0 minmax(0, 1fr); align-content: start; }
@@ -179,6 +180,7 @@ img { display: block; max-width: 100%; }
 .page-title { margin-bottom: 1.5rem; font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 760; letter-spacing: -.05em; line-height: 1.18; }
 .category-preview + .category-preview { margin-top: 2.25rem; }
 .shelf .section-heading { align-items: center; margin-bottom: .25rem; }
+.shelf .section-heading:has(.section-count) { align-items: baseline; }
 .shelf-tools { display: flex; align-items: center; gap: .5rem; }
 .shelf-tools .text-link { margin-inline-end: .5rem; }
 .shelf-button {
