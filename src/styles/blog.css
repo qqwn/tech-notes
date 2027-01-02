@@ -354,18 +354,6 @@ img { display: block; max-width: 100%; }
 .category-icon-grid label:has(:checked) { border-color: var(--blue); background: var(--selected); }
 .category-icon-grid label:has(:focus-visible) { outline: 2px solid var(--blue); }
 .category-icon-grid input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.category-color-grid { flex-basis: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
-.category-color-grid legend { margin-bottom: .2rem; color: var(--muted); }
-.category-color-grid label {
-  position: relative; display: inline-flex; align-items: center; gap: .3rem;
-  margin: .1rem .15rem .1rem 0; padding: .2rem .35rem; border: 1px solid var(--rule); border-radius: .35rem;
-  background: #fff; cursor: pointer;
-}
-.category-color-grid label:has(:checked) { border-color: var(--blue); background: var(--selected); }
-.category-color-grid label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
-.category-color-grid input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.category-color-swatch { width: .8rem; height: .8rem; border-radius: 50%; background: var(--swatch); border: 1px solid var(--swatch-ink); }
-@media (pointer: coarse) { .category-color-grid label { min-height: 2.75rem; } }
 
 .prose mark { background: #ffe49a; color: inherit; }
 .prose .note-callout { margin-block: 1rem; padding: .75rem 1rem; border-radius: .5rem; background: #faf0dc; }

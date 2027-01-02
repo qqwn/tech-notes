@@ -1,5 +1,4 @@
 import { categoryIcons, categorySvg } from '../lib/category-icons.js';
-import { categoryColorKey, categoryColors, nextCategoryColor, setCardCategory } from '../lib/category-colors.js';
 import { session, signOut } from './session.js';
 
 export function startPublicManagement() {
@@ -88,7 +87,8 @@ export function startPublicManagement() {
     list.replaceChildren(...rows);
     const byId = new Map(categories.map((category) => [category.id, category]));
     for (const card of document.querySelectorAll('a.post-card[data-category]')) {
-      setCardCategory(card, byId.get(card.dataset.category) ?? byId.get('unassigned'));
+      const category = byId.get(card.dataset.category) ?? byId.get('unassigned');
+      card.querySelector('.post-category').textContent = category?.name ?? '미분류';
     }
     document.dispatchEvent(new CustomEvent('categories-updated', { detail: categories }));
   }
@@ -153,28 +153,6 @@ export function startPublicManagement() {
         icons.append(option);
       }
 
-      const colors = document.createElement('fieldset');
-      colors.className = 'category-color-grid';
-      const colorLegend = document.createElement('legend');
-      colorLegend.textContent = '카드 배경색';
-      colors.append(colorLegend);
-      const currentColor = category ? categoryColorKey(category) : nextCategoryColor(stored);
-      for (const [value, { name, tint, ink }] of Object.entries(categoryColors)) {
-        const option = document.createElement('label');
-        const input = document.createElement('input');
-        input.type = 'radio';
-        input.name = 'color';
-        input.value = value;
-        input.checked = value === currentColor;
-        const swatch = document.createElement('span');
-        swatch.className = 'category-color-swatch';
-        swatch.style.setProperty('--swatch', tint);
-        swatch.style.setProperty('--swatch-ink', ink);
-        swatch.setAttribute('aria-hidden', 'true');
-        option.append(input, swatch, name);
-        colors.append(option);
-      }
-
       function busy(value) {
         for (const input of form.elements) input.disabled = value;
       }
@@ -199,13 +177,12 @@ export function startPublicManagement() {
         }
         const data = new FormData(form);
         const icon = data.get('icon') || 'folder';
-        const color = data.get('color') || currentColor;
         busy(true);
         status.textContent = '저장하는 중입니다.';
         try {
           const updated = category
-            ? stored.map((item) => item === category ? { ...item, name: value, icon, color } : item)
-            : [...stored, { id: 'category-' + crypto.randomUUID().slice(0, 12), name: value, icon, color }];
+            ? stored.map((item) => item === category ? { ...item, name: value, icon } : item)
+            : [...stored, { id: 'category-' + crypto.randomUUID().slice(0, 12), name: value, icon }];
           await save('docs(content): 공부 분야 ' + (category ? '수정' : '추가'), updated);
         } catch (error) {
           status.textContent = error.message;
@@ -214,7 +191,7 @@ export function startPublicManagement() {
       });
 
       function edit() {
-        form.replaceChildren(title, name, icons, colors);
+        form.replaceChildren(title, name, icons);
         const submit = document.createElement('button');
         submit.type = 'submit';
         submit.className = 'manage-action';
@@ -246,7 +223,7 @@ export function startPublicManagement() {
             try {
               const items = stored.filter((item) => item !== category);
               if (changes.length && !items.some((item) => item.id === 'unassigned')) {
-                items.push({ id: 'unassigned', name: '미분류', icon: 'folder', color: nextCategoryColor(items) });
+                items.push({ id: 'unassigned', name: '미분류', icon: 'folder' });
               }
               await save('docs(content): 공부 분야 삭제와 글 이동', items, changes);
             } catch (error) {

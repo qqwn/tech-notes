@@ -1,6 +1,5 @@
 import { imageFromDraft, imagePath, imageToDraft, imageUrl, inputImage, publicPath, thumbnailGroupsByName } from './presentation.js';
 import { defaultThumbnail, formatDate, PAGE_SIZE } from '../lib/post-list';
-import { setCardCategory } from '../lib/category-colors.js';
 
 const defaultPaths = new Set(thumbnailGroupsByName['default-thumbnail'].map(({ id }) => imagePath(id)));
 
@@ -96,7 +95,7 @@ export function startNoteSettings(root, { current, onError }) {
     const illustration = post.thumbnail ? undefined : post.illustration;
     const thumbnailPath = post.thumbnail || defaultThumbnail;
     card.dataset.category = post.category;
-    setCardCategory(card, categories.find(({ id }) => id === post.category));
+    item.querySelector('.post-category').textContent = categories.find(({ id }) => id === post.category)?.name ?? '미분류';
     artwork.className = 'thumbnail thumbnail--' + (post.thumbnail ? 'photo' : illustration ?? 'default');
     artwork.querySelector('.thumbnail-art').hidden = !illustration;
     image.hidden = Boolean(illustration);

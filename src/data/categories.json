@@ -2,25 +2,21 @@
   {
     "id": "os",
     "name": "운영체제",
-    "icon": "layers",
-    "color": "blue"
+    "icon": "layers"
   },
   {
     "id": "ml",
     "name": "머신러닝",
-    "icon": "network",
-    "color": "mint"
+    "icon": "network"
   },
   {
     "id": "dev",
     "name": "개발 기록",
-    "icon": "terminal",
-    "color": "lavender"
+    "icon": "terminal"
   },
   {
     "id": "category-b215ed8a-74c",
     "name": "딥러닝",
-    "icon": "graduation-cap",
-    "color": "apricot"
+    "icon": "graduation-cap"
   }
 ]
